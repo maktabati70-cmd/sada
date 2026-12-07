@@ -75,6 +75,8 @@ final class Downloader {
         if (f != null) f.delete();
     }
 
+    static void cancelDl(String id) { if (cancel.containsKey(id)) cancel.put(id, true); }
+
     static void cancelAll() { for (String k : cancel.keySet()) cancel.put(k, true); cachingId = null; }
 
     /** ينزّل إلى ملف مؤقت ثم يعيد التسمية عند الاكتمال */
@@ -123,7 +125,8 @@ final class Downloader {
                 boolean pub = savePublic(c, out, title);
                 a.js("__dl(" + q + ",100,'done'," + JSONObject.quote(out.getAbsolutePath()) + "," + size + "," + pub + ")");
             } catch (Exception e) {
-                a.js("__dl(" + q + ",0,'fail','',0,false)");
+                String st = "cancel".equals(e.getMessage()) ? "cancel" : "fail";
+                a.js("__dl(" + q + ",0,'" + st + "','',0,false)");
             } finally { cancel.remove(id); }
         });
     }

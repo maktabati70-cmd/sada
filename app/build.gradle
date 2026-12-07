@@ -6,8 +6,8 @@ android {
         applicationId "com.alshami.sada"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "3.0"
+        versionCode 9
+        versionName "9.0"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

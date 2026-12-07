@@ -240,6 +240,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void dlCancel(String id) {
+            if (!trusted()) return;
+            Downloader.cancelDl(Downloader.cleanId(id));
+        }
+
+        @JavascriptInterface
         public void cache(String id, String url) {
             if (!trusted()) return;
             Downloader.cache(MainActivity.this, Downloader.cleanId(id), url);
@@ -290,6 +296,17 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(ClipData.newPlainText("code", text));
+            });
+        }
+
+        /** يفتح الفيديو في تطبيق يوتيوب مباشرة، وإن لم يوجد ففي المتصفح */
+        @JavascriptInterface
+        public void openYT(String id) {
+            if (!trusted() || id == null || !id.matches("[A-Za-z0-9_-]{11}")) return;
+            ui.post(() -> {
+                Intent app = new Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:" + id)).setPackage("com.google.android.youtube");
+                try { startActivity(app); }
+                catch (Exception e) { openExternal("https://www.youtube.com/watch?v=" + id); }
             });
         }
 
