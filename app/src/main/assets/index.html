@@ -343,6 +343,11 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
       <p style="margin:6px 0 10px">حذف المفضلة وسجل الاستماع من هذا الجهاز (التنزيلات تبقى).</p>
       <button class="btn" onclick="askClear()">مسح</button>
     </div>
+    <div class="card">
+      <b>التحديثات</b>
+      <p style="margin:6px 0 10px" id="updTx">التطبيق يتحقق من التحديثات تلقائياً عند كل فتح. يمكنك التحقق الآن يدوياً.</p>
+      <button class="btn pri" id="updBtn">⟳ تحقق من التحديث</button>
+    </div>
     <div class="ver" id="verTx"></div>
   </section>
 </main>
@@ -600,7 +605,7 @@ function go(v){
   if(v==='radio')renderStations();
   if(v==='search'&&!$('q').value)renderHint();
   if(v==='yt'){renderYT()}
-  if(v==='about'){renderCacheOpt();renderThemes();renderInterests()}
+  if(v==='about'){renderCacheOpt();renderThemes();renderInterests();if(!$('updBtn').disabled)updIdle()}
   window.scrollTo(0,0);
 }
 
@@ -1211,6 +1216,24 @@ function applyTheme(t){
   const T=THEMES.find(x=>x[0]===t);
   if(A&&A.bars)try{A.bars(T[2],!!T[5])}catch(e){}
 }
+function setUpd(t,btn,fn){$('updTx').textContent=t;$('updBtn').textContent=btn;$('updBtn').disabled=!fn;$('updBtn').onclick=fn||null}
+function updIdle(){setUpd('التطبيق يتحقق من التحديثات تلقائياً عند كل فتح. يمكنك التحقق الآن يدوياً.','⟳ تحقق من التحديث',checkUpd)}
+function checkUpd(){
+  if(!A||!A.checkUpdate){setUpd('التحديث يعمل داخل تطبيق أندرويد','⟳ تحقق من التحديث',null);return}
+  setUpd('جارٍ التحقق...','… جارٍ التحقق',null);A.checkUpdate();
+  clearTimeout(window.__updT);window.__updT=setTimeout(()=>{if($('updBtn').disabled)setUpd('لم يصل رد، تحقق من الاتصال وحاول مجدداً','⟳ حاول مرة أخرى',checkUpd)},45000);
+}
+window.__upd=function(r,curV){
+  clearTimeout(window.__updT);
+  let loaded=0;try{loaded=A.loadedVersion()}catch(e){}
+  if(curV>loaded){
+    setUpd('يوجد تحديث جاهز (واجهة '+curV+'). يُطبَّق الآن بإعادة فتح الواجهة، أو تلقائياً في المرة القادمة.','✓ طبّق التحديث الآن',()=>{
+      const go2=()=>{saveProg();A.applyUpdate()};
+      if(now&&!au.paused)confirmBox('سيتوقف التشغيل لحظة لتطبيق التحديث. متابعة؟','طبّق الآن',go2);else go2();
+    });
+  }else if(r<0)setUpd('تعذر التحقق من التحديث، تحقق من الاتصال','⟳ حاول مرة أخرى',checkUpd);
+  else setUpd('أنت على آخر إصدار ✓','⟳ تحقق مرة أخرى',checkUpd);
+};
 function renderThemes(){
   const groups=[...new Set(THEMES.map(t=>t[6]))];
   $('themes').innerHTML=groups.map(g=>`<div class="thg">${g}</div>`+THEMES.filter(t=>t[6]===g).map(([k,n,bar,bg,ac])=>`<button class="th ${k===theme?'on':''}" data-th="${k}"><i style="background:${bg}"><span style="position:absolute;inset:auto 0 0 0;height:42%;background:${ac}${k.startsWith('n-')?';box-shadow:0 0 12px '+(ac.match(/#\w{6}/)||[ac])[0]:''}"></span></i>${n}</button>`).join('')).join('');

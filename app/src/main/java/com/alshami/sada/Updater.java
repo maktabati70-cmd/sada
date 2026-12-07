@@ -49,22 +49,28 @@ final class Updater {
         prefs(c).edit().putInt("bad", prefs(c).getInt("v", 0)).putInt("v", 0).apply();
     }
 
-    static void check(Context c) {
+    /** يعيد: رقم الإصدار الجديد إن نُزّل، 0 إن لا جديد، -1 عند الخطأ */
+    static int check(Context c) { return check(c, false); }
+
+    static synchronized int check(Context c, boolean force) {
         try {
-            JSONObject v = new JSONObject(Net.getText(BASE + "version.json?t=" + System.currentTimeMillis() / 600000, 64 * 1024));
+            long t = force ? System.currentTimeMillis() : System.currentTimeMillis() / 600000;
+            JSONObject v = new JSONObject(Net.getText(BASE + "version.json?t=" + t, 64 * 1024));
             int rv = v.getInt("v");
             int have = Math.max(bundled(c), file(c).exists() ? prefs(c).getInt("v", 0) : 0);
-            if (rv <= have || rv == prefs(c).getInt("bad", -1)) return;
-            String html = Net.getText(BASE + "index.html?v=" + rv, MAX);
+            if (rv <= have) return 0;
+            if (rv == prefs(c).getInt("bad", -1) && !force) return 0;
+            String html = Net.getText(BASE + "index.html?v=" + rv + "&t=" + t, MAX);
             // فحص سلامة: بصمة SHA-256 إن وُجدت، ثم شكل الملف
             String sha = v.optString("sha256", "");
-            if (!sha.isEmpty() && !sha.equalsIgnoreCase(sha256(html))) return;
-            if (html.length() < 20000 || !html.startsWith("<!DOCTYPE html") || !html.contains("window.RADIOS") || !html.contains("A.ready")) return;
+            if (!sha.isEmpty() && !sha.equalsIgnoreCase(sha256(html))) return -1;
+            if (html.length() < 20000 || !html.startsWith("<!DOCTYPE html") || !html.contains("window.RADIOS") || !html.contains("A.ready")) return -1;
             File out = file(c), tmp = new File(out.getPath() + ".tmp");
             try (FileOutputStream os = new FileOutputStream(tmp)) { os.write(html.getBytes(StandardCharsets.UTF_8)); }
-            if (!tmp.renameTo(out)) { tmp.delete(); return; }
-            prefs(c).edit().putInt("v", rv).apply();
-        } catch (Exception ignored) {}
+            if (!tmp.renameTo(out)) { tmp.delete(); return -1; }
+            prefs(c).edit().putInt("v", rv).remove("bad").apply();
+            return rv;
+        } catch (Exception e) { return -1; }
     }
 
     static String sha256(String s) throws Exception {

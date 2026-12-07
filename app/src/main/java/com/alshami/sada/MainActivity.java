@@ -79,19 +79,28 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        loadUi();
+        pool.execute(() -> Updater.check(getApplicationContext()));
+    }
+
+    int loadedV = 0;
+
+    /** يحمّل الواجهة (المحدَّثة إن وُجدت) مع حماية: إن لم تقلع خلال 12 ثانية نعود للنسخة المدمجة */
+    void loadUi() {
         HOME = Updater.startUrl(this);
+        loadedV = Updater.currentVersion(this);
+        uiReady = false;
         web.loadUrl(HOME);
         if (!HOME.equals(ASSET_HOME)) {
-            // إن لم تقلع الواجهة المحدَّثة خلال 12 ثانية نعود للنسخة المدمجة
             ui.postDelayed(() -> {
                 if (!uiReady && web != null) {
                     Updater.rollback(this);
                     HOME = ASSET_HOME;
+                    loadedV = Updater.currentVersion(this);
                     web.loadUrl(HOME);
                 }
             }, 12000);
         }
-        pool.execute(() -> Updater.check(getApplicationContext()));
     }
 
     volatile boolean uiReady = false;
@@ -272,6 +281,27 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void ready() { uiReady = true; }
+
+        @JavascriptInterface
+        public int loadedVersion() { return loadedV; }
+
+        /** فحص يدوي من الإعدادات */
+        @JavascriptInterface
+        public void checkUpdate() {
+            if (!trusted()) return;
+            pool.execute(() -> {
+                int r = Updater.check(getApplicationContext(), true);
+                int cur = Updater.currentVersion(MainActivity.this);
+                js("window.__upd&&__upd(" + r + "," + cur + ")");
+            });
+        }
+
+        /** تطبيق التحديث المنزَّل فوراً بإعادة تحميل الواجهة */
+        @JavascriptInterface
+        public void applyUpdate() {
+            if (!trusted()) return;
+            ui.post(() -> { if (web != null) loadUi(); });
+        }
 
         @JavascriptInterface
         public String uiVersion() { return String.valueOf(Updater.currentVersion(MainActivity.this)); }
