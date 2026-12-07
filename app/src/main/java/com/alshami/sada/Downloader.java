@@ -77,6 +77,8 @@ final class Downloader {
 
     static void cancelDl(String id) { if (cancel.containsKey(id)) cancel.put(id, true); }
 
+    static void cancelCache() { String c = cachingId; if (c != null) cancel.put(c, true); }
+
     static void cancelAll() { for (String k : cancel.keySet()) cancel.put(k, true); cachingId = null; }
 
     /** ينزّل إلى ملف مؤقت ثم يعيد التسمية عند الاكتمال */

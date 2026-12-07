@@ -17,7 +17,6 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 /* المشغل الرسمي ظاهر دائماً (شرط يوتيوب)، صغير لتوفير البيانات */
 .pv{width:100%;max-width:420px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:height .3s}
 .pv.small{height:200px;max-width:356px}
-.pv.big{aspect-ratio:16/9;height:auto}
 #player{width:100%;height:100%}
 h1{font-size:17px;line-height:1.5;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ch{color:var(--acc);font-size:13.5px;font-weight:700;text-align:center}
@@ -31,6 +30,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .btn{padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}
 .st{min-height:18px;font-size:12.5px;color:#ffc04d;text-align:center}
+.ib.on{color:#ff4d5e}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:9}.md.on{display:flex}
+.sh{width:100%;background:#121419;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.sh h4{font-size:16px;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:13px 14px;border-radius:12px;font-size:15px}
+.opt.on{background:#21242d;color:var(--acc);font-weight:700}
+.nf{display:flex;gap:8px;margin-top:12px}.nf input{flex:1;background:#171920;border:1px solid #2a2d38;border-radius:12px;padding:12px;color:var(--tx);font-family:inherit;font-size:16px}
+.nf button{background:var(--acc);color:#000;border-radius:12px;padding:0 16px;font-weight:800}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:9px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:10}.toast.on{opacity:1}
+.aud{width:100%;max-width:356px;padding:13px;border-radius:14px;background:var(--acc);color:#000;font-size:15px;font-weight:800}
+.aud:disabled{opacity:.6}
 .note{font-size:12px;color:var(--tx2);text-align:center;line-height:1.6}
 </style>
 </head>
@@ -38,7 +48,11 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 <div class="top">
   <button class="ib" onclick="Yt.close()" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b>بودكست يوتيوب</b>
+  <button class="ib" id="fav" onclick="fav()" aria-label="المفضلة"></button>
+  <button class="ib" onclick="sheet()" aria-label="إضافة إلى قائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
+<div class="md" id="md" onclick="if(event.target===this)this.classList.remove('on')"><div class="sh" id="sh"></div></div>
+<div class="toast" id="toast"></div>
 <div class="main">
   <div class="pv small" id="pv"><div id="player"></div></div>
   <h1 id="t">__TITLE__</h1>
@@ -53,8 +67,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     <button class="skip" onclick="sk(-15)" aria-label="رجوع 15"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><em>15</em></button>
   </div>
   <div class="st" id="st">جارٍ التحميل...</div>
+  <button class="aud" id="aud" onclick="audioOnly()">🎧 استمع بالصوت فقط</button>
   <div class="row">
-    <button class="btn" id="sz" onclick="size()">⤢ تكبير الفيديو</button>
     <button class="btn" id="sp" onclick="speed()">⏩ 1x</button>
     <button class="btn" onclick="Yt.openApp()">فتح في تطبيق يوتيوب</button>
   </div>
@@ -62,6 +76,23 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 </div>
 <script>
 const VID="__ID__";
+let FAV=__FAV__,FOLD=__FOLD__;
+const HF='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.3 4c2.2 0 3.6 1.2 4.4 2.4h2.6C14.1 5.2 15.5 4 17.7 4c4 0 5.9 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>',HO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.3 4c2.2 0 3.6 1.2 4.4 2.4h2.6C14.1 5.2 15.5 4 17.7 4c4 0 5.9 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2000)}
+function syncFav(){const b=document.getElementById('fav');b.innerHTML=FAV?HF:HO;b.classList.toggle('on',FAV)}
+function fav(){FAV=!FAV;syncFav();Yt.act('fav',FAV?'1':'0');toast(FAV?'أضيفت إلى المفضلة ♥':'أزيلت من المفضلة')}
+function sheet(){
+  const s=document.getElementById('sh');
+  s.innerHTML='<h4>أضف إلى قائمة</h4>'+FOLD.map((f,i)=>`<button class="opt ${f.h?'on':''}" data-i="${i}"><span style="flex:1">${esc(f.n)}</span>${f.h?'✓':''}</button>`).join('')+'<div class="nf"><input id="nfi" maxlength="40" placeholder="اسم قائمة جديدة..."><button id="nfo">إنشاء</button></div>';
+  s.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const f=FOLD[+b.dataset.i];f.h=!f.h;Yt.act('folder',f.i);toast(f.h?'أضيف إلى '+f.n:'أزيل من '+f.n);sheet()});
+  document.getElementById('nfo').onclick=()=>{const n=document.getElementById('nfi').value.trim().slice(0,40);if(!n)return;Yt.act('newfolder',n);FOLD.push({i:'new',n,h:true});toast('أنشئت "'+n+'" وأضيف إليها');document.getElementById('md').classList.remove('on')};
+  document.getElementById('md').classList.add('on');
+}
+syncFav();
+// يبحث التطبيق عن نفس الحلقة في منصات البودكست الصوتية
+function audioOnly(){const b=document.getElementById('aud');b.disabled=true;b.textContent='… جارٍ البحث عن النسخة الصوتية';try{pl&&pl.pauseVideo()}catch(e){}Yt.act('audio','')}
+window.audioRes=function(msg){const b=document.getElementById('aud');b.disabled=false;b.textContent='🎧 استمع بالصوت فقط';document.getElementById('st').textContent=msg};
 const P='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',Q='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -72,7 +103,7 @@ window.onYouTubeIframeAPIReady=function(){
     playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,hl:'ar'},
     events:{
       onReady:e=>{try{const d=e.target.getVideoData();if(d&&d.author)$('ch').textContent=d.author;if(d&&d.title)$('t').textContent=d.title}catch(x){}e.target.playVideo()},
-      onStateChange:e=>{const s=e.data;$('pp').innerHTML=s===1||s===3?Q:P;$('st').textContent=s===3?'جارٍ التحميل...':s===0?'انتهت الحلقة':''},
+      onStateChange:e=>{const s=e.data;$('pp').innerHTML=s===1||s===3?Q:P;$('st').textContent=s===3?'جارٍ التحميل...':s===0?'انتهت الحلقة':'';if(s===0)Yt.act('done','')},
       onError:e=>{$('st').textContent=(e.data===101||e.data===150||e.data===153)?'صاحب القناة لا يسمح بالتشغيل خارج يوتيوب. افتحها في تطبيق يوتيوب.':'تعذر تشغيل هذه الحلقة. جرّب فتحها في تطبيق يوتيوب.'}
     }});
 };
@@ -81,7 +112,6 @@ $('seek').oninput=()=>{seeking=true};
 $('seek').onchange=()=>{seeking=false;if(pl&&pl.getDuration)pl.seekTo($('seek').value/1000*pl.getDuration(),true)};
 function tg(){if(!pl||!pl.getPlayerState)return;const s=pl.getPlayerState();s===1||s===3?pl.pauseVideo():pl.playVideo()}
 function sk(n){if(pl&&pl.getCurrentTime)pl.seekTo(Math.max(0,pl.getCurrentTime()+n),true)}
-function size(){const v=$('pv');const b=v.classList.toggle('big');v.classList.toggle('small',!b);$('sz').textContent=b?'⤡ تصغير الفيديو':'⤢ تكبير الفيديو'}
 function speed(){ri=(ri+1)%rates.length;if(pl&&pl.setPlaybackRate)pl.setPlaybackRate(rates[ri]);$('sp').textContent='⏩ '+rates[ri]+'x'}
 window.pauseAll=()=>{try{pl&&pl.pauseVideo()}catch(e){}};
 </script>

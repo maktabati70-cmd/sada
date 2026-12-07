@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     AudioManager am;
     AudioFocusRequest focusReq;
     boolean hasFocus = false;
+    volatile long startedAt = 0;
+    boolean webFocus = false; // هل يدير المتصفح الداخلي تركيز الصوت بنفسه على هذا الجهاز
     long focusAt = 0;
 
     @Override
@@ -54,6 +56,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        webFocus = getSharedPreferences("app", MODE_PRIVATE).getBoolean("webFocus", false);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0C0D11"));
@@ -134,10 +137,19 @@ public class MainActivity extends Activity {
                 js("window.__focus&&__focus('pause')"); break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 js("window.__focus&&__focus('resume')"); break;
-            case AudioManager.AUDIOFOCUS_LOSS:
-                hasFocus = false; // نطلب التركيز من جديد عند التشغيل التالي
-                if (System.currentTimeMillis() - focusAt < 4000) return; // تجاهل فقدان لحظي عند بدء التشغيل
-                js("window.__focus&&__focus('stop')"); break;
+            case AudioManager.AUDIOFOCUS_LOSS: {
+                hasFocus = false;
+                final long n = System.currentTimeMillis();
+                // ننتظر لحظة: إن كان الصوت قد بدأ للتو فالمتصفح الداخلي هو من أخذ التركيز (يحدث في بعض الأجهزة).
+                // عندها نتعلم ذلك ونتوقف عن منافسته نهائياً، وإلا ينقطع الصوت بعد كلمة.
+                ui.postDelayed(() -> {
+                    if (Math.abs(startedAt - n) < 5000 || n - focusAt < 4000) {
+                        webFocus = true;
+                        getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("webFocus", true).apply();
+                    } else js("window.__focus&&__focus('stop')");
+                }, 1500);
+                break;
+            }
         }
     };
 
@@ -231,7 +243,7 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 Intent i = new Intent(MainActivity.this, PlayService.class);
                 if (on) {
-                    requestFocus();
+                    if (!webFocus) requestFocus();
                     i.putExtra("t", title == null ? "" : title.length() > 120 ? title.substring(0, 120) : title);
                     i.putExtra("p", sub == null ? "" : sub.length() > 120 ? sub.substring(0, 120) : sub);
                     if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
@@ -282,6 +294,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ready() { uiReady = true; }
 
+        /** بدأ الصوت فعلاً */
+        @JavascriptInterface
+        public void started() { startedAt = System.currentTimeMillis(); }
+
+        /** هل يوجد صوت من تطبيق آخر الآن (واتساب، إشعار، مكالمة...) */
+        @JavascriptInterface
+        public boolean otherAudio() { return am != null && (am.isMusicActive() || am.getMode() != AudioManager.MODE_NORMAL); }
+
+        @JavascriptInterface
+        public boolean webFocus() { return webFocus; }
+
+        @JavascriptInterface
+        public void cacheCancel() { Downloader.cancelCache(); }
+
+        @JavascriptInterface
+        public void ytAudioResult(boolean ok, String msg) {
+            if (!trusted()) return;
+            YtActivity y = YtActivity.inst;
+            if (y != null) y.audioResult(ok, msg == null || msg.length() > 200 ? "" : msg);
+        }
+
         @JavascriptInterface
         public int loadedVersion() { return loadedV; }
 
@@ -331,10 +364,12 @@ public class MainActivity extends Activity {
 
         /** يشغّل بودكست يوتيوب داخل التطبيق بالمشغّل الرسمي */
         @JavascriptInterface
-        public void playYT(String id, String title, String acc) {
+        public void playYT(String id, String title, String acc, String ch, boolean fav, String folds) {
             if (!trusted() || id == null || !id.matches("[A-Za-z0-9_-]{11}")) return;
             ui.post(() -> startActivity(new Intent(MainActivity.this, YtActivity.class)
-                    .putExtra("id", id).putExtra("t", title == null ? "" : title).putExtra("acc", acc)));
+                    .putExtra("id", id).putExtra("t", title == null ? "" : title).putExtra("acc", acc)
+                    .putExtra("ch", ch == null ? "" : ch).putExtra("fav", fav)
+                    .putExtra("folds", folds == null || folds.length() > 20000 ? "[]" : folds)));
         }
 
         /** يفتح الفيديو في تطبيق يوتيوب مباشرة، وإن لم يوجد ففي المتصفح */
