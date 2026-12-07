@@ -84,6 +84,29 @@ public class MainActivity extends Activity {
         setContentView(web);
         loadUi();
         pool.execute(() -> Updater.check(getApplicationContext()));
+        SadaWidget.refresh(getApplicationContext());
+        handleIntent(getIntent());
+    }
+
+    /* ===== أوامر تأتي من الإشعارات والويدجت ===== */
+    final java.util.List<String> pendingJs = new java.util.ArrayList<>();
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        handleIntent(i);
+    }
+
+    void handleIntent(Intent i) {
+        if (i == null) return;
+        String pod = i.getStringExtra("openPod"), ctl = i.getStringExtra("ctl");
+        String code = null;
+        if (pod != null && pod.matches("[A-Za-z0-9_.-]{1,60}")) code = "window.__open&&__open('pod'," + JSONObject.quote(pod) + ")";
+        else if ("resume".equals(ctl)) code = "window.__ctl&&__ctl('resume')";
+        i.removeExtra("openPod");
+        i.removeExtra("ctl");
+        if (code == null) return;
+        if (uiReady) js(code); else synchronized (pendingJs) { pendingJs.add(code); }
     }
 
     int loadedV = 0;
@@ -201,10 +224,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         abandonFocus();
-        stopService(new Intent(this, PlayService.class));
+        if (PlayService.inst != null) PlayService.inst.stopAll();
         Downloader.cancelAll();
         pool.shutdownNow();
         inst = null;
+        SadaWidget.refresh(getApplicationContext());
         web.destroy();
         web = null;
         super.onDestroy();
@@ -241,15 +265,20 @@ public class MainActivity extends Activity {
         public void playing(boolean on, String title, String sub) {
             if (!trusted()) return;
             ui.post(() -> {
-                Intent i = new Intent(MainActivity.this, PlayService.class);
+                String t = title == null ? "" : title.length() > 120 ? title.substring(0, 120) : title;
+                String s = sub == null ? "" : sub.length() > 120 ? sub.substring(0, 120) : sub;
+                PlayService ps = PlayService.inst;
                 if (on) {
                     if (!webFocus) requestFocus();
-                    i.putExtra("t", title == null ? "" : title.length() > 120 ? title.substring(0, 120) : title);
-                    i.putExtra("p", sub == null ? "" : sub.length() > 120 ? sub.substring(0, 120) : sub);
-                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                    if (ps != null) ps.update(t, s, true);
+                    else {
+                        Intent i = new Intent(MainActivity.this, PlayService.class).putExtra("t", t).putExtra("p", s);
+                        try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); } catch (Exception ignored) {}
+                    }
                 } else {
                     abandonFocus();
-                    stopService(i);
+                    // يبقى إشعار الإيقاف المؤقت لتستأنف منه بعد الخروج من التطبيق
+                    if (ps != null) ps.update(t, s, false);
                 }
             });
         }
@@ -292,7 +321,41 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void ready() { uiReady = true; }
+        public void ready() {
+            uiReady = true;
+            synchronized (pendingJs) { for (String c : pendingJs) js(c); pendingJs.clear(); }
+        }
+
+        /** المفضلة + إعدادات الإشعار والتنزيل التلقائي للمهمة الخلفية */
+        @JavascriptInterface
+        public void setBg(String favsJson, boolean notify, boolean autoDl) {
+            if (!trusted() || favsJson == null || favsJson.length() > 200000) return;
+            NewEpJob.configure(getApplicationContext(), favsJson, notify, autoDl);
+        }
+
+        @JavascriptInterface
+        public String dlMeta(String id) {
+            String c = Downloader.cleanId(id), m = Downloader.readMeta(MainActivity.this, c);
+            java.io.File f = Downloader.find(Downloader.dlDir(MainActivity.this), c);
+            if (m.isEmpty() || f == null) return "";
+            try { return new JSONObject(m).put("path", f.getAbsolutePath()).put("size", f.length()).toString(); } catch (Exception e) { return ""; }
+        }
+
+        /** إبقاء الشاشة مضاءة (وضع السيارة) */
+        @JavascriptInterface
+        public void keepScreen(boolean on) {
+            ui.post(() -> {
+                if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        /** مقتطف صوتي من الحلقة للمشاركة */
+        @JavascriptInterface
+        public void clip(String localPath, String url, double start, double end, double dur, String text) {
+            if (!trusted()) return;
+            Clipper.clip(MainActivity.this, localPath, url, start, end, dur, text == null || text.length() > 800 ? "" : text);
+        }
 
         /** بدأ الصوت فعلاً */
         @JavascriptInterface

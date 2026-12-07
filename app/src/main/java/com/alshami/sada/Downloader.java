@@ -47,7 +47,7 @@ final class Downloader {
 
     static File find(File dir, String id) {
         if (id.isEmpty()) return null;
-        File[] fs = dir.listFiles((d, n) -> n.startsWith(id + ".") && !n.endsWith(".part"));
+        File[] fs = dir.listFiles((d, n) -> n.startsWith(id + ".") && !n.endsWith(".part") && !n.endsWith(".json"));
         return fs == null || fs.length == 0 ? null : fs[0];
     }
 
@@ -58,7 +58,7 @@ final class Downloader {
         File[] fs = dlDir(c).listFiles();
         if (fs != null) for (File f : fs) {
             String n = f.getName();
-            if (!n.endsWith(".part") && n.contains(".")) l.add(n.substring(0, n.indexOf('.')));
+            if (!n.endsWith(".part") && !n.endsWith(".json") && n.contains(".")) l.add(n.substring(0, n.indexOf('.')));
         }
         return l;
     }
@@ -73,6 +73,32 @@ final class Downloader {
     static void delete(Context c, String id) {
         File f = find(dlDir(c), id);
         if (f != null) f.delete();
+        new File(dlDir(c), id + ".json").delete();
+    }
+
+    /** تنزيل في الخلفية (من المهمة المجدولة) مع ملف بيانات جانبي تقرؤه الواجهة لاحقاً */
+    static boolean downloadBg(Context c, String id, String url, String metaJson) {
+        if (id.isEmpty() || !Net.okUrl(url)) return false;
+        try {
+            File out = new File(dlDir(c), id + "." + ext(url));
+            fetchTo(url, out, id, null);
+            try (FileOutputStream os = new FileOutputStream(new File(dlDir(c), id + ".json"))) {
+                os.write(metaJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** بيانات حلقة نُزّلت في الخلفية: {t,u,img,pod} */
+    static String readMeta(Context c, String id) {
+        File f = new File(dlDir(c), id + ".json");
+        if (!f.exists() || f.length() > 64 * 1024) return "";
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()];
+            int n = 0, r;
+            while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            return new String(b, 0, n, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) { return ""; }
     }
 
     static void cancelDl(String id) { if (cancel.containsKey(id)) cancel.put(id, true); }
