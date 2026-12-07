@@ -21,6 +21,7 @@
 [data-theme=n-pink]{--bg:#0a0612;--bg2:#0a0612;--card:rgba(255,43,214,.05);--card2:rgba(255,43,214,.1);--line:rgba(255,43,214,.28);--tx:#f4f6ff;--tx2:#a2a8c2;--acc:#ff2bd6;--acc2:#00e5ff;--on:#05040a;--live:#ff2bd6;--g1:rgba(255,43,214,.45);--g2:rgba(0,229,255,.3);--bgA:rgba(5,4,10,.86);--miniBg:rgba(12,10,22,.94);--glass:rgba(255,43,214,.08);--shadow:0 0 0 1px rgba(255,43,214,.12),0 8px 26px rgba(255,43,214,.12);--glow:0 0 6px rgba(255,43,214,.9),0 0 18px rgba(255,43,214,.55)}
 [data-theme=n-blue]{--bg:#04070f;--bg2:#04070f;--card:rgba(0,212,255,.05);--card2:rgba(0,212,255,.1);--line:rgba(0,212,255,.28);--tx:#f4f6ff;--tx2:#a2a8c2;--acc:#00d4ff;--acc2:#3d7bff;--on:#05040a;--live:#00d4ff;--g1:rgba(0,212,255,.45);--g2:rgba(61,123,255,.3);--bgA:rgba(5,4,10,.86);--miniBg:rgba(12,10,22,.94);--glass:rgba(0,212,255,.08);--shadow:0 0 0 1px rgba(0,212,255,.12),0 8px 26px rgba(0,212,255,.12);--glow:0 0 6px rgba(0,212,255,.9),0 0 18px rgba(0,212,255,.55)}
 [data-theme^=n-] body{background:radial-gradient(circle at 15% -10%,var(--g1),transparent 40%),radial-gradient(circle at 100% 110%,var(--g2),transparent 45%),var(--bg) fixed}
+[data-theme=n-white] body{background:radial-gradient(circle at 50% -20%,rgba(255,255,255,.1),transparent 45%),#000 fixed}
 [data-theme^=n-] h2::before,[data-theme^=n-] .big,[data-theme^=n-] .seg button.on,[data-theme^=n-] .chip.on,[data-theme^=n-] .pbtn.on,[data-theme^=n-] .logo-ic{box-shadow:var(--glow)}
 [data-theme^=n-] .chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 [data-theme^=n-] .greet b,[data-theme^=n-] .logo>div{text-shadow:0 0 10px var(--g1)}
@@ -31,6 +32,7 @@
 [data-theme^=w-] .note{color:#5a3d00;background:#fff6dd;border-color:#f3e2b3}
 [data-theme^=w-] .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 [data-theme^=w-] .greet{background:linear-gradient(135deg,var(--g1),var(--g2)),var(--card)}
+[data-theme=n-white]{--bg:#000000;--bg2:#070707;--card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.22);--tx:#f5f5f5;--tx2:#9a9a9a;--acc:#ffffff;--acc2:#d9d9d9;--on:#000000;--live:#ffffff;--gold:#e8e8e8;--grad:linear-gradient(135deg,#ffffff,#cfcfcf);--g1:rgba(255,255,255,.28);--g2:rgba(255,255,255,.12);--bgA:rgba(0,0,0,.88);--miniBg:rgba(10,10,10,.95);--glass:rgba(255,255,255,.06);--fullF:blur(70px) brightness(.3) grayscale(.4);--shadow:0 0 0 1px rgba(255,255,255,.1);--glow:0 0 6px rgba(255,255,255,.85),0 0 16px rgba(255,255,255,.4)}
 [data-theme=calm]{--bg:#000000;--bg2:#0b0b0c;--card:#0d0d0f;--card2:#17171a;--line:#1f1f23;--tx:#e4e4e6;--tx2:#8a8a91;--acc:#7de2d1;--acc2:#8fa8ff;--on:#00201b;--live:#ff7a85;--gold:#e6c27a;--grad:linear-gradient(135deg,#7de2d1,#8fa8ff);--g1:rgba(125,226,209,.14);--g2:rgba(143,168,255,.1);--bgA:rgba(0,0,0,.92);--miniBg:rgba(13,13,15,.96);--glass:rgba(255,255,255,.04);--fullF:blur(70px) brightness(.3);--shadow:none;--glow:0 0 10px rgba(125,226,209,.28)}
 [data-theme=calm] body{background:#000}
 [data-theme=calm] h2::before,[data-theme=calm] .big,[data-theme=calm] .seg button.on,[data-theme=calm] .pbtn.on{box-shadow:var(--glow)}
@@ -158,23 +160,46 @@ nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
 nav button.on{color:var(--acc)}
 
 /* المشغل الكامل */
-#full{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
+#full{position:fixed;inset:0;height:100vh;height:100dvh;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom));overflow:hidden}
 #full::before{content:"";position:fixed;inset:0;background:var(--bgimg,none) center/cover;filter:var(--fullF);transform:scale(1.3);z-index:-1}
 #full.on{display:flex;animation:up .3s}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-#full .art{width:min(76vw,330px);aspect-ratio:1;border-radius:24px;object-fit:cover;margin:18px auto 22px;box-shadow:0 26px 60px rgba(0,0,0,.6);background:var(--card2)}
-#full h3{font-size:18px;line-height:1.45;text-align:center}
-#full .pod{color:var(--tx2);text-align:center;font-size:14px;margin-top:4px;cursor:pointer}
-#seek{width:100%;margin-top:22px;accent-color:var(--acc);direction:ltr;height:28px}
+.fmain{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.fctl{flex:none}
+#full .art{width:min(72vw,34vh,320px);aspect-ratio:1;border-radius:24px;object-fit:cover;margin:4px auto 12px;box-shadow:0 26px 60px rgba(0,0,0,.6);background:var(--card2);flex:none;transition:width .3s}
+#full.dopen .art{width:min(34vw,15vh)}
+#full h3{font-size:18px;line-height:1.45;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;width:100%}
+#full .pod{color:var(--acc);text-align:center;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;justify-content:center}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{width:3px;height:30%;background:currentColor;border-radius:2px}
+#full.playing .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s!important}.eq i:nth-child(3){animation-delay:.4s!important}.eq i:nth-child(4){animation-delay:.1s!important}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+#seek{width:100%;margin-top:6px;accent-color:var(--acc);direction:ltr;height:28px}
 .times{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);direction:ltr}
-.ctr{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0}
+.ctr{display:flex;align-items:center;justify-content:center;gap:30px;margin:10px 0 4px}
+.pwrap{position:relative;width:76px;height:76px}
+.pwrap .big{position:relative;z-index:1}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none}
+#full.playing .ring{animation:ring 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+#full.playing .ring:nth-child(2){animation-delay:.8s}#full.playing .ring:nth-child(3){animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.85);opacity:0}}
+#full.playing .big{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 10px 26px var(--g1)}50%{box-shadow:0 10px 40px var(--g1),0 0 0 6px var(--g2)}}
+.status{text-align:center;height:20px;font-size:12px;color:var(--gold);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .big{width:76px;height:76px;border-radius:50%;background:var(--grad);color:var(--on);display:grid;place-items:center;box-shadow:0 12px 30px var(--g1)}
 .skip{position:relative;width:52px;height:52px;display:grid;place-items:center}
 .skip em{position:absolute;font-size:10px;font-style:normal;font-weight:800;top:19px}
-.opts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.opts{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.opts::-webkit-scrollbar{display:none}
+.opts .btn{flex:none;font-size:13px;padding:8px 12px;min-height:38px}
 .opts .btn{font-weight:500;background:var(--glass)}
-.desc{margin-top:18px;color:var(--tx2);font-size:13.5px;background:var(--glass);border-radius:16px;padding:14px;white-space:pre-line;max-height:220px;overflow:auto}
-.lv{text-align:center;margin-top:20px}
+.desc{width:100%;color:var(--tx2);font-size:13.5px;line-height:1.75;text-align:center;font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.5em;cursor:pointer;padding:0 6px;white-space:normal}
+.desc::after{content:''}
+#full.dopen .desc{display:block;-webkit-line-clamp:unset;max-height:30vh;overflow-y:auto;background:var(--glass);border-radius:14px;padding:10px 12px;text-align:right;white-space:pre-line}
+.dmore{display:block;text-align:center;font-size:12px;color:var(--acc);margin-top:-2px;min-height:18px}
+.lv{text-align:center;margin:8px 0}
+@media (max-height:640px){#full .art{width:min(60vw,28vh)}#full h3{font-size:16px}.pwrap,.big{width:66px;height:66px}}
 
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
 .modal.on{display:flex}
@@ -192,6 +217,7 @@ nav button.on{color:var(--acc)}
 .card a{color:var(--acc);text-decoration:none}
 .toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+.spinsvg{animation:sp .9s linear infinite}
 body{transition:background .3s}
 .pc img,.nw,.st,.hero,.card{box-shadow:var(--shadow)}
 .pc img{transition:transform .2s}.pc:active img{transform:scale(.96)}
@@ -218,6 +244,7 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 .yv .in{flex:1;min-width:0}
 .yv b{display:-webkit-box;font-size:14px;line-height:1.4;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .yv small{color:var(--tx2);font-size:12px;display:block;margin-top:4px}
+.yv .lvb{position:absolute;right:6px;bottom:6px;background:#e00;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px}
 .ytr .yv{flex:none;width:260px;flex-direction:column;margin:0;scroll-snap-align:start}
 .ytr .yv .th2{width:100%}
 .ver{color:var(--tx2);font-size:12px;text-align:center;margin-top:16px}
@@ -240,17 +267,16 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 
 <main>
   <section class="view on" id="v-home">
-    <div class="greet"><b id="greetT">أهلاً بك</b><span>بودكست عربي وإذاعات مباشرة في مكان واحد</span></div>
-    <h2>أحدث الحلقات <span class="sub" id="latestSub"></span></h2>
-    <div id="latest"><div class="skel"><i></i><i></i></div></div>
-    <div id="cont"></div>
-    <h2>جديد على يوتيوب <span class="sub" style="cursor:pointer;color:var(--acc)" onclick="go('yt')">عرض الكل</span></h2>
-    <div id="ytHome"><div class="skel"><i></i><i></i></div></div>
-    <h2>بودكست جديدة <span class="sub">من Podeo ومصادر أخرى</span></h2>
-    <div id="fresh"><div class="skel"><i></i><i></i></div></div>
     <h2>الأقسام</h2>
     <div class="chips" id="cats"></div>
     <div id="catRes" style="margin-top:14px"></div>
+    <h2>أحدث الحلقات <span class="sub" id="latestSub"></span></h2>
+    <div id="latest"><div class="skel"><i></i><i></i></div></div>
+    <div id="cont"></div>
+    <h2>بودكست يوتيوب جديد <span class="sub" style="cursor:pointer;color:var(--acc)" onclick="go('yt')">عرض الكل</span></h2>
+    <div id="ytHome"><div class="skel"><i></i><i></i></div></div>
+    <h2>بودكست جديدة <span class="sub">من Podeo ومصادر أخرى</span></h2>
+    <div id="fresh"><div class="skel"><i></i><i></i></div></div>
     <div id="featured"></div>
   </section>
 
@@ -263,7 +289,7 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
   </section>
 
   <section class="view" id="v-yt">
-    <h2>فيديوهات البودكست <span class="sub">تفتح في تطبيق يوتيوب</span></h2>
+    <h2>بودكست يوتيوب <span class="sub">بودكست فقط، يفتح في يوتيوب</span></h2>
     <div id="ytTip"></div>
     <div class="chips" id="ytCh" style="margin-top:12px"></div>
     <div id="ytList" style="margin-top:14px"></div>
@@ -339,9 +365,14 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 
 <div id="full">
   <button class="back" onclick="closeFull()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> إخفاء</button>
-  <img class="art" id="fArt" alt="">
-  <h3 id="fTitle"></h3>
-  <div class="pod" id="fPod"></div>
+  <div class="fmain">
+    <img class="art" id="fArt" alt="">
+    <h3 id="fTitle"></h3>
+    <div class="pod" id="fPod"></div>
+    <div class="desc epo" id="fDesc" role="button" tabindex="0"></div>
+    <span class="dmore epo" id="fMore"></span>
+  </div>
+  <div class="fctl">
   <div id="fEp">
     <input type="range" id="seek" min="0" max="1000" value="0" aria-label="موضع التشغيل">
     <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
@@ -349,17 +380,17 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
   <div class="lv" id="fLive" hidden><span class="live">بث مباشر</span></div>
   <div class="ctr">
     <button class="skip epo" onclick="skip(30)" aria-label="تقديم 30 ثانية"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><em>30</em></button>
-    <button class="big" id="fPlay" onclick="toggle()" aria-label="تشغيل"></button>
+    <div class="pwrap"><span class="ring"></span><span class="ring"></span><span class="ring"></span><button class="big" id="fPlay" onclick="toggle()" aria-label="تشغيل"></button></div>
     <button class="skip epo" onclick="skip(-15)" aria-label="رجوع 15 ثانية"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><em>15</em></button>
   </div>
-  <div class="status" id="fStatus" style="text-align:center;min-height:18px"></div>
+  <div class="status" id="fStatus"></div>
   <div class="opts">
-    <button class="btn epo" id="spdBtn" onclick="sheet('speed')">السرعة 1x</button>
-    <button class="btn" id="slpBtn" onclick="sheet('sleep')">مؤقت النوم</button>
-    <button class="btn epo" id="autoBtn" onclick="toggleAuto()"></button>
+    <button class="btn epo" id="spdBtn" onclick="sheet('speed')">⏩ 1x</button>
+    <button class="btn" id="slpBtn" onclick="sheet('sleep')">☾ نوم</button>
+    <button class="btn epo" id="autoBtn" title="تشغيل الحلقة التالية تلقائياً" onclick="toggleAuto()"></button>
     <button class="btn epo" id="fDl" onclick="dlCur()">تنزيل</button>
   </div>
-  <div class="desc epo" id="fDesc"></div>
+  </div>
 </div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
@@ -386,7 +417,8 @@ const CATS=[
   {n:'صحة',q:['صحة','طب']},
   {n:'تقنية',q:['تقنية','برمجة']},
   {n:'أطفال',q:['قصص أطفال']},
-  {n:'أخبار',q:['أخبار','سياسة']}
+  {n:'سياسي',q:['بودكاست سياسي','سياسة','تحليل سياسي','شؤون سياسية','العلاقات الدولية','الشرق الأوسط']},
+  {n:'أخبار',q:['أخبار','نشرة الأخبار']}
 ];
 const COUNTRIES=['sa','eg','ae'];
 const RADIO_Q=['إذاعة القرآن الكريم','برنامج إذاعي','إذاعة','راديو','مونت كارلو الدولية','بي بي سي عربي','راديو سوا','إذاعة دمشق'];
@@ -428,6 +460,8 @@ const loading='<div class="loading"><div class="spin"></div></div>';
 const IC={
   play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
   pause:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  load:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="spinsvg"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+  bload:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="spinsvg"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
   bplay:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
   bpause:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
   check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>',
@@ -464,6 +498,21 @@ function getJSON(url){
 
 /* ================= البودكست ================= */
 const AR=/[\u0600-\u06FF]/;
+const LANGS={ar:'العربية',en:'الإنجليزية',fr:'الفرنسية',tr:'التركية',fa:'الفارسية',ur:'الأردية',es:'الإسبانية',de:'الألمانية',ru:'الروسية',he:'العبرية',other:'لغات أخرى'};
+function langOf(text,hint){
+  const h=String(hint||'').toLowerCase().slice(0,2);if(LANGS[h])return h;
+  const s=String(text||'');
+  if(AR.test(s))return /[ٹڈڑںےۓ]/.test(s)?'ur':/[پچژگ]/.test(s)?'fa':'ar';
+  if(/[\u0590-\u05FF]/.test(s))return 'he';
+  if(/[\u0400-\u04FF]/.test(s))return 'ru';
+  if(/[ğışİŞĞ]/.test(s))return 'tr';
+  if(/[ñ¿¡]/.test(s))return 'es';
+  if(/[ßäÄ]/.test(s))return 'de';
+  if(/[éèêàâçùûôîœ]/i.test(s))return 'fr';
+  if(/[a-z]/i.test(s))return 'en';
+  return 'other';
+}
+const isAr=p=>(p.l||langOf(p.n+' '+p.a))==='ar';
 function slim(p){return{id:p.collectionId,n:p.collectionName||'',a:p.artistName||'',img:safeUrl(p.artworkUrl600||p.artworkUrl100),g:p.primaryGenreName||'',c:p.trackCount||0,f:safeUrl(p.feedUrl)}}
 async function searchFyyd(term,limit=30,arOnly=true){
   const key='fy_'+term+limit+arOnly;
@@ -473,8 +522,8 @@ async function searchFyyd(term,limit=30,arOnly=true){
   try{
     const d=await getJSON(`https://api.fyyd.de/0.2/search/podcast?term=${encodeURIComponent(term)}&count=${limit}`);
     out=(d.data||[]).filter(p=>p.id&&safeUrl(p.xmlURL)&&(p.episode_count||0)>0&&(!p.status||p.status==200))
-      .map(p=>({id:'f'+(parseInt(p.id)||0),n:String(p.title||'').slice(0,150),a:String(p.author||'').slice(0,100),img:safeUrl(p.imgURL||p.thumbImageURL),g:'',c:p.episode_count||0,f:safeUrl(p.xmlURL),lp:p.lastpub||''}));
-    if(arOnly)out=out.filter(p=>AR.test(p.n+' '+p.a));
+      .map(p=>({id:'f'+(parseInt(p.id)||0),n:String(p.title||'').slice(0,150),a:String(p.author||'').slice(0,100),img:safeUrl(p.imgURL||p.thumbImageURL),g:'',c:p.episode_count||0,f:safeUrl(p.xmlURL),lp:p.lastpub||'',l:langOf(String(p.title||'')+' '+String(p.author||''),p.language)}));
+    if(arOnly)out=out.filter(isAr);
   }catch(e){}
   if(out.length)cacheSet(key,out);
   return mem[key]=out;
@@ -495,7 +544,7 @@ async function searchApple(term,limit=25,arOnly=true){
       const d=await getJSON(`https://itunes.apple.com/search?media=podcast&entity=podcast&country=${cc}&limit=${limit}&term=${encodeURIComponent(term)}`);
       // نستبعد البودكستات المحذوفة أو بلا حلقات (سبب ظهور نتائج لا تعمل)
       out=(d.results||[]).filter(p=>p.collectionId&&p.feedUrl&&(p.trackCount||0)>0);
-      if(arOnly)out=out.filter(p=>AR.test((p.collectionName||'')+' '+(p.artistName||'')));
+      if(arOnly)out=out.filter(p=>langOf((p.collectionName||'')+' '+(p.artistName||''))==='ar');
       if(out.length)break;
     }catch(e){}
   }
@@ -550,7 +599,7 @@ function go(v){
   if(v==='home')renderCont();
   if(v==='radio')renderStations();
   if(v==='search'&&!$('q').value)renderHint();
-  if(v==='yt')renderYT();
+  if(v==='yt'){renderYT()}
   if(v==='about'){renderCacheOpt();renderThemes();renderInterests()}
   window.scrollTo(0,0);
 }
@@ -579,7 +628,7 @@ async function pickCat(i){
   const c=CATS[i];$('catRes').innerHTML=loading;
   const lists=await Promise.all(c.q.map(q=>searchPods(q,20)));
   const s=new Set(),all=[];
-  lists.flat().forEach(p=>{if(!s.has(p.id)){s.add(p.id);all.push(p)}});
+  lists.flat().forEach(p=>{if(!s.has(p.id)&&!RL.test(p.n+' '+p.a)){s.add(p.id);all.push(p)}});
   if(catIdx!==i)return;remember(all);
   $('catRes').innerHTML=all.length?`<div class="row">${all.slice(0,30).map(card).join('')}</div>`:'<div class="empty">تعذر التحميل، تحقق من الاتصال</div>';
 }
@@ -588,7 +637,7 @@ async function renderFeatured(){
   $('featured').innerHTML='<h2>الأشهر عربياً</h2>'+loading;
   const lists=await pool(FEATURED,4,t=>searchPods(t,6));
   const s=new Set(),all=[];
-  lists.forEach(l=>(l||[]).slice(0,2).forEach(p=>{if(!s.has(p.id)){s.add(p.id);all.push(p)}}));
+  lists.forEach(l=>(l||[]).filter(p=>!RL.test(p.n+' '+p.a)).slice(0,2).forEach(p=>{if(!s.has(p.id)){s.add(p.id);all.push(p)}}));
   featuredList=remember(all);
   $('featured').innerHTML='<h2>الأشهر عربياً</h2>'+(all.length?`<div class="grid">${all.map(card).join('')}</div>`:'<div class="empty">لا يوجد اتصال بالإنترنت</div>');
   return all;
@@ -596,7 +645,7 @@ async function renderFeatured(){
 async function renderFresh(){
   const lists=await Promise.all(['بودكاست','بودكاست عربي','حلقة جديدة','podcast arabic'].map(t=>searchFyyd(t,40)));
   const s=new Set(),all=[];
-  lists.flat().forEach(p=>{const k=norm(p.n);if(!s.has(k)){s.add(k);all.push(p)}});
+  lists.flat().forEach(p=>{const k=norm(p.n);if(!s.has(k)&&!RL.test(p.n+' '+p.a)){s.add(k);all.push(p)}});
   all.sort((a,b)=>new Date(b.lp||0)-new Date(a.lp||0));
   remember(all);
   $('fresh').innerHTML=all.length?`<div class="row">${all.slice(0,30).map(card).join('')}</div>`:'<div class="empty">تعذر التحميل</div>';
@@ -635,9 +684,20 @@ function score(text,sub,qt,nq,extra){
     if(tt.includes(w))s+=30;else if(t.includes(w))s+=18;else if(a.includes(w))s+=10;
     else if(w.length>=4&&tt.some(x=>lev(x,w)<=1))s+=12; // تحمّل خطأ إملائي بسيط
   }
-  if(AR.test(text))s+=8;
+  if(langOf(text)==='ar')s+=8;
   const iw=interestWords();if(iw.length&&tt.some(x=>iw.includes(x)))s+=15;
   return s+(extra||0);
+}
+const QW=['قران','تلاوه','تلاوات','قاري','قراء','قراءه','قراءات','سوره','سور','مصحف','ترتيل','تجويد','حفص','ورش','قالون','اذاعه','اذاعات','راديو','مباشر','تفسير','رقيه','اذكار','حديث','سيره'];
+function matchStations(q,max){
+  const nq=normAr(q),qt=tokens(q);
+  let l=allStations().map(s=>[score(s.name,(RCATS[s.cat]||'')+' '+(s.type==='surahs'?'سور متتابعة':''),qt,nq),s]).filter(x=>x[0]>=12);
+  // كلمة عامة مثل "قرآن" أو "تلاوة" أو "إذاعة": أظهر الإذاعات الرسمية والمتنوعة أولاً
+  if(qt.some(w=>QW.includes(w)||QW.some(k=>k.length>3&&lev(k,w)<=1))){
+    const pri={national:60,mixed:40,qiraat:30,tafsir:25,quran:20};
+    l=allStations().map(s=>[(l.find(x=>x[1]===s)||[0])[0]+(pri[s.cat]||10),s]);
+  }
+  return l.sort((a,b)=>b[0]-a[0]).slice(0,max).map(x=>x[1]);
 }
 async function searchEps(term){
   const key='se_'+term;if(mem[key])return mem[key];
@@ -668,10 +728,10 @@ function liveSearch(){
     const q=$('q').value.trim();if(q.length<2){$('sRes').innerHTML='';renderHint();return}
     $('sHint').innerHTML='';
     const nq=normAr(q),qt=tokens(q);
-    const st=allStations().map(s=>[score(s.name,RCATS[s.cat]||'',qt,nq),s]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]);
+    const st=matchStations(q,5);
     const known=[...new Map(Object.values(podIndex).concat(Object.values(favs)).map(p=>[p.id,p])).values()].map(p=>[score(p.n,p.a,qt,nq),p]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1]);
     let h='';
-    if(st.length)h+=`<h2>إذاعات <span class="live">مباشر</span></h2>${st.map(stRow).join('')}`;
+    if(st.length)h+=`<h2>إذاعات القرآن <span class="live">مباشر</span></h2>${st.map(stRow).join('')}`;
     if(known.length)h+=`<h2>اقتراحات</h2><div class="row">${known.map(card).join('')}</div>`;
     h+=`<div class="empty" style="padding:16px">اضغط "بحث" للبحث الكامل في كل المصادر والحلقات</div>`;
     $('sRes').innerHTML=h;bindStations($('sRes'));
@@ -695,16 +755,20 @@ async function doSearch(){
   const seen=new Map();
   pods.forEach(p=>{const k=norm(p.n)||p.id;if(!seen.has(k))seen.set(k,p)});
   const ranked=remember([...seen.values()]).map(p=>[score(p.n,p.a+' '+(p.g||''),qt,nq,(favs[p.id]?30:0)+Math.min(10,Math.log10((p.c||1)+1)*4)),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-  foundEps=eps.map(x=>[score(x.ep.t,x.pod.n,qt,nq),x]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
-  const st=allStations().map(s=>[score(s.name,RCATS[s.cat]||'',qt,nq),s]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1]);
-  const rp=ranked.filter(p=>RL.test(p.n+' '+p.a)),pp=ranked.filter(p=>!RL.test(p.n+' '+p.a));
+  foundEps=eps.map(x=>[score(x.ep.t,x.pod.n,qt,nq)+(langOf(x.ep.t)==='ar'?10:-20),x]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
+  const st=matchStations(q,8);
+  const L=p=>p.l||langOf(p.n+' '+p.a);
+  const rp=ranked.filter(p=>RL.test(p.n+' '+p.a)&&L(p)==='ar'),pp=ranked.filter(p=>!RL.test(p.n+' '+p.a)&&L(p)==='ar');
+  const byLang={};ranked.filter(p=>L(p)!=='ar').forEach(p=>(byLang[L(p)]=byLang[L(p)]||[]).push(p));
   let h='';
-  if(pp.length)h+=`<h2>بودكست <span class="sub">${pp.length}</span></h2><div class="grid">${pp.slice(0,40).map(card).join('')}</div>`;
+  if(st.length)h+=`<h2>إذاعات القرآن <span class="live">مباشر</span></h2>${st.map(stRow).join('')}${st.length>=8?'<button class="btn" id="moreSt" style="margin-bottom:6px">كل إذاعات القرآن ←</button>':''}`;
+  if(pp.length)h+=`<h2>بودكست عربي <span class="sub">${pp.length}</span></h2><div class="grid">${pp.slice(0,40).map(card).join('')}</div>`;
   if(foundEps.length)h+=`<h2>حلقات عن "${esc(q)}" <span class="sub">${foundEps.length}</span></h2>`+foundEps.map((x,i)=>`<div class="ep"><img src="${img(x.ep.img||x.pod.img)}" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none"><div class="ep-i" data-fe="${i}"><b>${esc(x.ep.t)}</b><small>${esc(x.pod.n)} · ${date(x.ep.d)}${x.ep.ms?' · '+dur(x.ep.ms):''}</small></div><button class="pbtn" data-fe="${i}" aria-label="تشغيل">${IC.play}</button></div>`).join('');
-  if(st.length)h+=`<h2>إذاعات القرآن <span class="live">مباشر</span></h2>${st.map(stRow).join('')}`;
   if(rp.length)h+=`<h2>إذاعات البودكست <span class="sub">${rp.length}</span></h2><div class="grid">${rp.map(card).join('')}</div>`;
+  Object.keys(LANGS).filter(k=>byLang[k]).forEach(k=>{h+=`<h2>${k==='other'?'بودكست بلغات أخرى':'بودكست ب'+LANGS[k]} <span class="sub">${byLang[k].length}</span></h2><div class="row">${byLang[k].slice(0,20).map(card).join('')}</div>`});
   if(!h)h=`<div class="empty">لا نتائج لـ "${esc(q)}". جرّب كلمة أقصر أو موضوعاً أعم.</div>`;
   $('sRes').innerHTML=h;bindStations($('sRes'));
+  if($('moreSt'))$('moreSt').onclick=()=>{go('radio');$('rq').value='';rsec='quran';rcat='all';renderStations()};
   $('sRes').querySelectorAll('[data-fe]').forEach(el=>el.onclick=()=>{const x=foundEps[+el.dataset.fe];remember([x.pod]);play(x.ep,x.pod)});
 }
 function renderInterests(){
@@ -875,7 +939,7 @@ window.__dl=function(id,pct,state,path,size,pub){
   refreshEps();syncDlBtn();if(cur==='favs'&&libTab==='dls'&&!(state==='progress'&&pct%5))renderLib();
 };
 function dlCur(){if(now&&!now.live)dlEp(now.ep,now.pod)}
-function syncDlBtn(){if(!now||now.live)return;const id=now.ep.id;$('fDl').textContent=dls[id]?'✓ على الجهاز':dlProg[id]!=null?'■ إيقاف التنزيل '+dlProg[id]+'%':'⬇ تنزيل'}
+function syncDlBtn(){if(!now||now.live)return;const id=now.ep.id;$('fDl').textContent=dls[id]?'✓ محمّلة':dlProg[id]!=null?'■ '+dlProg[id]+'%':'⬇ تنزيل'}
 function verifyDls(){
   if(!A)return;
   try{const ok=new Set(JSON.parse(A.files()));let ch=false;for(const id in dls){if(!ok.has(sid(id))){delete dls[id];ch=true}}if(ch)store.set('dls',dls)}catch(e){}
@@ -891,7 +955,9 @@ function localPath(id){
   if(A){try{return A.cached(sid(id))||''}catch(e){}}
   return '';
 }
+let started=false,lastProg=0,fails=0;
 function setSrc(u,t){
+  started=false;lastProg=Date.now();
   internal=true;internalUntil=Date.now()+2500;au.src=u;
   if(t>3)au.addEventListener('loadedmetadata',()=>{try{au.currentTime=t}catch(e){}},{once:true});
   au.playbackRate=now&&now.live?1:speed;
@@ -906,13 +972,17 @@ function play(ep,pod,live=false,chosen=''){
     now={ep,pod,live,choice:chosen||(cacheMode==='download'?'download':'direct')};
     const p=prog[ep.id];const start=!live&&p&&!p.done&&p.t>5?p.t-3:0;
     const lp=live?'':localPath(ep.id);usingLocal=!!lp;
-    lastT=start;wantPlay=true;
+    lastT=start;wantPlay=true;fails=0;
     setSrc(lp?'file://'+lp:ep.u,start);
     if(!live&&!lp){if(chosen==='download'||cacheMode==='download')dlEp(ep,pod,true);else maybeCache()}
     hist=[{ep:{id:ep.id,t:ep.t,u:ep.u,img:ep.img,d:ep.d,ds:(ep.ds||'').slice(0,800)},pod:{id:pod.id,n:pod.n,img:pod.img,f:pod.f||''},live},...hist.filter(h=>h.ep.id!==ep.id)].slice(0,60);
     store.set('hist',hist);
     fillPlayer();
-  }else{wantPlay=true;au.play().catch(()=>{})}
+  }else{
+    wantPlay=true;
+    if(au.error||au.networkState===3||!au.currentSrc){fails=0;setSrc(usingLocal&&localPath(ep.id)?'file://'+localPath(ep.id):ep.u,lastT)}
+    else au.play().catch(()=>{});
+  }
   $('mini').classList.add('on');
 }
 function askListen(ep,pod){
@@ -934,26 +1004,35 @@ function fillPlayer(){
   $('mArt').src=im;$('fArt').src=im;
   $('full').style.setProperty('--bgimg',im?`url("${im.replace(/["\\]/g,'')}")`:'none');
   $('mTitle').textContent=ep.t;$('fTitle').textContent=ep.t;
-  $('mPod').textContent=pod.n;$('fPod').textContent=pod.n;
+  $('mPod').textContent=pod.n;
   $('fPod').onclick=()=>{if(!live&&pod.id&&pod.id!=='radio'){closeFull();openPod(pod.id)}};
-  $('fDesc').textContent=(ep.ds||'').trim()||'لا يوجد وصف';
+  $('fDesc').textContent=(ep.ds||'').trim()||'لا يوجد وصف لهذه الحلقة';
+  $('full').classList.remove('dopen');
+  const ds=(ep.ds||'').trim();$('fMore').textContent=ds.length>90?'المزيد ▾':'';
+  $('fPod').innerHTML='<span class="eq"><i></i><i></i><i></i><i></i></span>';$('fPod').append(document.createTextNode(pod.n));
   document.querySelectorAll('#full .epo').forEach(e=>e.hidden=live);
   $('fEp').hidden=live;$('fLive').hidden=!live;$('mProg').style.width=live?'100%':'0';
   syncDlBtn();
 }
-function toggle(){if(!now)return;if(au.paused){wantPlay=true;focusHold=false;if(recovering)recover();else au.play().catch(()=>{})}else{wantPlay=false;clearTimeout(retryT);recovering=false;setStatus('');au.pause()}syncBtns()}
+function toggle(){if(!now)return;if(au.paused){wantPlay=true;focusHold=false;if(recovering||au.error||au.networkState===3){fails=0;recover(true)}else au.play().catch(()=>recover(true))}else{wantPlay=false;clearTimeout(retryT);recovering=false;setStatus('');au.pause()}syncBtns()}
 function skip(s){if(!now||now.live)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9),au.currentTime+s))}
 function openFull(){$('full').classList.add('on')}
 function closeFull(){$('full').classList.remove('on')}
 function setStatus(t){$('fStatus').textContent=t;$('mPod').textContent=t||(now?now.pod.n:'')}
 function syncBtns(){
   const pl=!au.paused||(wantPlay&&recovering);
-  $('mPlay').innerHTML=pl?IC.pause:IC.play;$('fPlay').innerHTML=pl?IC.bpause:IC.bplay;
+  const ld=wantPlay&&now&&((!au.paused&&au.readyState<3)||recovering);
+  $('full').classList.toggle('playing',!!(now&&!au.paused&&!ld));
+  $('mPlay').innerHTML=ld?IC.load:pl?IC.pause:IC.play;$('fPlay').innerHTML=ld?IC.bload:pl?IC.bpause:IC.bplay;
+  if(ld&&!recovering&&!$('fStatus').textContent)setStatus('جارٍ التحميل...');
+  if(!ld&&$('fStatus').textContent==='جارٍ التحميل...')setStatus('');
   refreshEps();if(cur==='radio')renderStations();
   if(A&&!focusHold){try{A.playing(!!(wantPlay&&now),now?now.ep.t:'',now?now.pod.n:'')}catch(e){}}
 }
 au.addEventListener('play',syncBtns);
-au.addEventListener('playing',()=>{markStation(true);recovering=false;setStatus('');syncBtns()});
+au.addEventListener('playing',()=>{started=true;setTimeout(syncBtns,50);fails=0;lastProg=Date.now();markStation(true);recovering=false;setStatus('');syncBtns()});
+['progress','timeupdate','canplay'].forEach(ev=>au.addEventListener(ev,()=>{lastProg=Date.now()}));
+['waiting','loadstart','canplay','canplaythrough','seeked'].forEach(ev=>au.addEventListener(ev,syncBtns));
 au.addEventListener('pause',()=>{saveProg();if(!internal&&Date.now()>internalUntil&&!focusHold&&!recovering&&!au.ended){wantPlay=false}syncBtns()});
 let lastSave=0;
 au.addEventListener('timeupdate',()=>{
@@ -968,13 +1047,13 @@ au.addEventListener('ended',()=>{
   if(now&&now.sura&&wantPlay&&nextSura())return;
   if(now&&!now.live){prog[now.ep.id]={t:0,d:au.duration,done:true};store.set('prog',prog)}
   const stopHere=sleepEnd;
-  wantPlay=false;if(sleepEnd){sleepEnd=false;$('slpBtn').textContent='مؤقت النوم'}
+  wantPlay=false;if(sleepEnd){sleepEnd=false;$('slpBtn').textContent='☾ نوم'}
   syncBtns();
   if(autoNext&&!stopHere&&now&&!now.live)playNext();
 });
 /* ---- التشغيل التلقائي للحلقة التالية ---- */
 let autoNext=store.get('autoNext',false);
-function syncAuto(){$('autoBtn').textContent=autoNext?'⟳ التالية تلقائياً: يعمل':'⟳ التالية تلقائياً: متوقف';$('autoBtn').classList.toggle('pri',autoNext)}
+function syncAuto(){$('autoBtn').textContent=autoNext?'⟳ تلقائي ✓':'⟳ تلقائي';$('autoBtn').classList.toggle('pri',autoNext)}
 function toggleAuto(){autoNext=!autoNext;store.set('autoNext',autoNext);syncAuto();toast(autoNext?'ستبدأ الحلقة التالية وحدها عند انتهاء الحالية':'أُوقف التشغيل التلقائي')}
 async function playNext(){
   const {ep,pod,choice}=now;
@@ -992,8 +1071,8 @@ async function playNext(){
   toast('التالية: '+nx.t.slice(0,40));
   play(nx,full,false,localPath(nx.id)?'':choice);
 }
-au.addEventListener('error',()=>{if(now&&now.live&&online()&&!recovering)markStation(false);if(now&&wantPlay)setTimeout(recover,800)});
-au.addEventListener('stalled',()=>{if(now&&wantPlay)stallCheck()});
+au.addEventListener('error',()=>{if(!au.currentSrc)return;if(now&&now.live&&online()&&!recovering)markStation(false);if(now&&wantPlay)setTimeout(()=>recover(),1200)});
+
 function saveProg(){
   if(!now||now.live||!au.duration||!isFinite(au.duration))return;
   const d=au.duration,t=au.currentTime;
@@ -1010,24 +1089,32 @@ setInterval(()=>{
   const t=au.currentTime;
   if(t!==lastWatchT||au.paused&&!wantPlay){lastWatchT=t;stuckSince=0;return}
   if(!stuckSince)stuckSince=Date.now();
-  else if(Date.now()-stuckSince>9000&&au.readyState<3){stuckSince=0;recover()}
+  const quiet=Date.now()-lastProg;
+  const limit=started?12000:35000;
+  if(Date.now()-stuckSince>limit&&au.readyState<3&&(quiet>limit||!online())){stuckSince=0;recover()}
 },1500);
-function stallCheck(){setTimeout(()=>{if(wantPlay&&au.readyState<3&&!recovering)recover()},8000)}
+
 function online(){return A?netType!=='none':navigator.onLine}
-function recover(){
+function recover(manual){
   if(!now||!wantPlay)return;
   clearTimeout(retryT);
+  if(manual)fails=0;
   const t=now.live?0:Math.max(0,lastT-2);
   const lp=now.live?'':localPath(now.ep.id);
   if(lp&&!usingLocal){usingLocal=true;recovering=false;setStatus('');setSrc('file://'+lp,t);toast('انقطع الاتصال، التشغيل مستمر من الملف المحفوظ');return}
   recovering=true;syncBtns();
   if(!online()){setStatus('انقطع الاتصال... سيعود التشغيل تلقائياً');retryT=setTimeout(recover,3000);return}
-  setStatus('جارٍ إعادة الاتصال...');
-  const u=now.live?now.ep.u+(now.ep.u.includes('?')?'&':'?')+'_r='+Date.now():now.ep.u;
+  // المتصفح ما زال يستقبل بيانات: ننتظر بدل إعادة التحميل من الصفر
+  if(!au.error&&au.networkState===2&&Date.now()-lastProg<8000){retryT=setTimeout(recover,5000);return}
+  if(++fails>4){recovering=false;wantPlay=false;setStatus('تعذّر تشغيل هذا المصدر حالياً، اضغط للمحاولة مرة أخرى');au.pause();syncBtns();return}
+  setStatus(fails>1?'جارٍ إعادة المحاولة ('+fails+')...':'جارٍ إعادة الاتصال...');
+  let u=now.ep.u;
+  if(fails===2&&/^http:\/\//.test(u))u=u.replace(/^http:/,'https:'); // بعض الخوادم ترفض http
+  if(now.live)u+=(u.includes('?')?'&':'?')+'_r='+Date.now();
   setSrc(u,t);
-  retryT=setTimeout(()=>{if(wantPlay&&au.readyState<3)recover()},10000);
+  retryT=setTimeout(()=>{if(wantPlay&&au.readyState<3&&Date.now()-lastProg>15000)recover()},20000);
 }
-window.addEventListener('online',()=>{if(recovering)recover()});
+window.addEventListener('online',()=>{if(recovering)recover(true)});
 
 /* ---- السرعة والمؤقت ---- */
 function sheet(kind){
@@ -1038,12 +1125,12 @@ function sheet(kind){
   $('sheet').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>kind==='speed'?setSpeed(+b.dataset.v):setSleep(+b.dataset.v));
 }
 function closeSheet(){$('modal').classList.remove('on')}
-function setSpeed(s){speed=s;if(now&&!now.live)au.playbackRate=s;store.set('speed',s);$('spdBtn').textContent='السرعة '+s+'x';closeSheet()}
+function setSpeed(s){speed=s;if(now&&!now.live)au.playbackRate=s;store.set('speed',s);$('spdBtn').textContent='⏩ '+s+'x';closeSheet()}
 function setSleep(m){
   clearTimeout(sleepT);sleepEnd=false;
-  if(m>0){sleepT=setTimeout(()=>{wantPlay=false;au.pause();$('slpBtn').textContent='مؤقت النوم';toast('أوقف مؤقت النوم التشغيل')},m*60000);$('slpBtn').textContent='النوم بعد '+m+' د'}
-  else if(m<0){sleepEnd=true;$('slpBtn').textContent='النوم: نهاية الحلقة'}
-  else $('slpBtn').textContent='مؤقت النوم';
+  if(m>0){sleepT=setTimeout(()=>{wantPlay=false;au.pause();$('slpBtn').textContent='☾ نوم';toast('أوقف مؤقت النوم التشغيل')},m*60000);$('slpBtn').textContent='☾ '+m+'د'}
+  else if(m<0){sleepEnd=true;$('slpBtn').textContent='☾ نهاية'}
+  else $('slpBtn').textContent='☾ نوم';
   closeSheet();
 }
 
@@ -1070,7 +1157,7 @@ function netTick(){
     lastB=b;lastAt=Date.now();
     $('nUsed').textContent=bytes(Math.max(0,b-base));$('nSpd').textContent=bytes(spd)+'/s';
   }else{$('nUsed').textContent=t==='none'?'غير متصل':'متصل';$('nSpd').textContent=''}
-  if(prevType==='none'&&t!=='none'&&recovering)recover();
+  if(prevType==='none'&&t!=='none'&&recovering)recover(true);
   if(prevType!=='wifi'&&t==='wifi'&&now&&!now.live&&wantPlay&&!usingLocal)maybeCache();
 }
 function renderCacheOpt(){
@@ -1098,6 +1185,7 @@ function openSupport(){
 window.onBack=function(){
   if($('modal').classList.contains('on')){closeSheet();return true}
   if($('full').classList.contains('on')){closeFull();return true}
+  if(cur==='yt'&&ytOpen){ytOpen=null;renderYT();return true}
   if(cur!=='home'){go(cur==='pod'?prev:'home');return true}
   return false;
 };
@@ -1113,6 +1201,7 @@ const THEMES=[
  ['orange','برتقالي','#0b0907','#0b0907','#ff8a1f',0,'ليلية'],
  ['n-pink','نيون وردي','#0a0612','#0a0612','linear-gradient(90deg,#ff2bd6,#00e5ff)',0,'نيون'],
  ['n-blue','نيون أزرق','#04070f','#04070f','#00d4ff',0,'نيون'],
+ ['n-white','نيون أبيض','#000000','#000000','#ffffff',0,'نيون'],
  ['white','أبيض','#ffffff','#ffffff','#0b0b0c',1,'فاتحة'],
  ['w-blue','أبيض أزرق','#ffffff','#ffffff','#1f6bff',1,'فاتحة']];
 let theme=store.get('theme','modern');
@@ -1127,33 +1216,45 @@ function renderThemes(){
   $('themes').innerHTML=groups.map(g=>`<div class="thg">${g}</div>`+THEMES.filter(t=>t[6]===g).map(([k,n,bar,bg,ac])=>`<button class="th ${k===theme?'on':''}" data-th="${k}"><i style="background:${bg}"><span style="position:absolute;inset:auto 0 0 0;height:42%;background:${ac}${k.startsWith('n-')?';box-shadow:0 0 12px '+(ac.match(/#\w{6}/)||[ac])[0]:''}"></span></i>${n}</button>`).join('')).join('');
   $('themes').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);renderThemes()});
   let v='';try{v=A&&A.uiVersion?A.uiVersion():''}catch(e){}
-  $('verTx').textContent='الإصدار 9'+(v?' · واجهة '+v:'');
+  $('verTx').textContent='الإصدار 1.0'+(v?' · واجهة '+v:'');
 }
-function greet(){const hr=new Date().getHours();$('greetT').textContent=hr<5?'طابت ليلتك':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير'}
-/* ================= يوتيوب ================= */
-// قنوات تم التحقق منها؛ يمكن للمستخدم إضافة قنوات أخرى
-const YT_DEF=[['UCwjLh640nGXSGa9iHRS31ag','إذاعة ثمانية (فنجان)'],['UCQPalfEYxVLs8nEB4LutApQ','ثمانية'],['UCqW7G8SmyeEeQYzLOk5tdSg','الدحيح'],['UCrPpkIGpjy4CXC2EsmsCjRw','أبجورة'],['UC8vdjzu_0QMQlG9qNT5D_AQ','إذاعة مختلف'],['UCMQ18I4n6ccOSNDLfdhrUbQ','أثير'],['UC4Q8zyPZlrW6yqH08N6umWQ','صوت (عيب)'],['UCMzbNvfJ4osPOxbjI0K5BeA','فداء الدين'],['UCv1QTqaLS4nNaeziuwpajfA','ضياء عليان']];
-let ytMine=store.get('ytMine',[]),ytHidden=store.get('ytHidden',[]),ytSel='all',ytVids=[];
-const ytOk=id=>/^UC[\w-]{22}$/.test(id);
-function ytChannels(){return YT_DEF.filter(c=>!ytHidden.includes(c[0])).concat(ytMine.filter(c=>ytOk(c[0])))}
-async function ytFeed(id){
-  const k='yt_'+id;const c=cacheGet(k,36e5);if(c)return c;
-  const x=new DOMParser().parseFromString(await getText('https://www.youtube.com/feeds/videos.xml?channel_id='+id),'text/xml');
-  const ch=(x.getElementsByTagName('title')[0]?.textContent||'').trim();
+function greet(){if(!$('greetT'))return;const hr=new Date().getHours();$('greetT').textContent=hr<5?'طابت ليلتك':hr<12?'صباح الخير':hr<18?'نهارك سعيد':'مساء الخير'}
+/* ================= يوتيوب: بودكست فقط ================= */
+// قوائم البودكست الرسمية في القنوات (تبويب Podcasts في يوتيوب)، تم التحقق منها؛ الفيديوهات العادية لا تظهر
+const YT_CH={'UCwjLh640nGXSGa9iHRS31ag':'إذاعة ثمانية','UCrPpkIGpjy4CXC2EsmsCjRw':'أبجورة','UC8vdjzu_0QMQlG9qNT5D_AQ':'إذاعة مختلف','UCMQ18I4n6ccOSNDLfdhrUbQ':'أثير','UC4Q8zyPZlrW6yqH08N6umWQ':'صوت','UCv1QTqaLS4nNaeziuwpajfA':'ضياء عليان'};
+const YT_P=[["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFXTKtkgaHgFxMRNButo9eb", "بودكاست النشرة السينمائية", "", "2026-12-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFtPgxGVKLM5W_b_SBf2ckJ", "بودكاست الفجر", "", "2024-01-01"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE5GVCM_aZtWCLzCzHYA-ho", "بودكاست سوالف بزنس", "", "2026-12-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH6BfF8o6I3QQDCPYhwjBWZ", "بودكاست سقراط", "", "2026-10-27"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEls2kOkiV2CXMezV6oaq8I", "بودكاست فنجان", "", "2026-04-08"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGwvIudtsVFIuKb4N_ods18", "بودكاست ذا قال", "", "2026-05-20"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFmi6C5-aKc6NQ_uXmmA5TP", "بودكاست آدم", "", "2023-02-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEc8c8ZFqPbF4wJBjWnbaAE", "بودكاست أرباح", "", "2026-01-19"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEqeZQVrv5LuWyCGp3EloX6", "بودكاست جادي", "", "2026-02-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnHMFCMcXjIW3Lc2WABGbI_t", "بودكاست أصوات", "", "2024-11-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGmvn7CrbD30RSfNkeqgx22", "بودكاست مرتدة", "", "2025-07-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEuww8BC6HTe-v_8P--aeSV", "بودكاست مربّع", "", "2024-01-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnG9JQSWJ3RHEqION3UL3ITk", "بودكاست السوق", "", "2022-02-21"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE0GOCXQyQ8mPBwj3UqQ168", "بودكاست مع التجّار", "", "2022-01-22"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH8HDCPijZ08XvRrIVkXSTM", "الأكثر تأثيرًا في 2021", "aqY69rT4_II", "2021-12-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGNLaJap1VsuqgCEM7aIroq", "بودكاست أرباع", "dkgPORo5lu8", "2020-05-24"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEx8eDwgL_q-wxhgPx4kD_K", "بودكاست تماس", "Y_7t81Orwp4", "2020-03-24"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLTinW9fIleAQ", "بودكاست أبجورة - الموسم الرابع", "", "2026-11-07"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOy_gPTR8ZEUUZ1PY8BaBM-h", "بودكاست أبجورة - الموسم الثالث", "", "2022-06-10"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOz6dliwii-Hcq-4W_268AYy", "بودكاست أبجورة - الموسم الثاني", "D39T4WulDvE", "2022-08-20"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOyharlKDDZLM_Alo0zXrPjl", "بودكاست أبجورة - الموسم الأول", "Fqx6g9lpMwo", "2022-07-31"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPmQ8udaH-uCaQL1IC2rhfq", "بودكاست أروقة", "", "2025-03-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOQYEV2egy6v10_hIIUjGhV", "بودكاست عوالم", "", "2026-10-14"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSNLQvq3g1guO92LVLyXxUOM", "بودكاست بترولي", "", "2026-12-06"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOuv_Ob6yzTRacNBH3bAKpf", "بودكاست بكرة", "", "2026-12-03"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMcuYa508WJvxTbsRZqy3dM", "بودكاست غلاف", "", "2026-12-02"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMPK7Ray3zelvGq5dQREqXy", "بودكاست مناقشة", "", "2026-11-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPrhhvWuKaobWwelwW7lrlk", "بودكاست مناوب", "", "2026-11-25"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOGR6AbTzkKxZB1bnMjCJi_", "بودكاست شغلة", "", "2026-11-22"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMsTbkcLfLu1539YRB5kUR-", "بودكاست سيرة", "", "2026-10-03"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLJYW45tvNxUA", "من غزة", "", "2026-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6W6q0Ft_ppsFp45x6ohQ-6A", "بودكاست مع تيسير", "", "2026-12-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VEY22s23IuVbkGGYX1TAs3", "بودكاست ديوان أثير", "", "2026-11-30"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLONA3159j9rM", "بودكاست كناية", "", "2026-11-23"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XtolY2J8eWbSR5yldpTSaH", "بودكاست حكايات افريقية", "", "2026-11-16"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLMvjAew4Msmo", "بالتفصيل", "", "2026-11-09"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Ww5QnvyDJ0AhTgACnlpAy_", "بودكاست بعد البث", "", "2026-11-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U3iRmq5CPpr82lI5ugXUBR", "بودكاست البلاد", "", "2026-10-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UKzQtxaJXYTt3GePsdyHtE", "بودكاست على متمه", "", "2026-09-28"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WKN-7KXAh6VWgTomrynptu", "بودكاست مغارب", "", "2026-09-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Uz1pofCehYFKmYC7J6xceH", "بودكاست وسيط", "", "2026-05-25"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XuNnvy0T6fA80asuhD5Q6A", "أصوات الشام", "", "2026-03-21"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X5rU5lb3214vujqGXHWHYh", "بودكاست نظر", "", "2026-02-27"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VqQzV0nK-MB9awGqnAv5J9", "بودكاست ذوو الشأن", "", "2026-02-17"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6V5-YI31oXQn3CsC42CS-FU", "بودكاست سكن", "", "2026-02-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U5oC-yKCa4tYu_6qBDH-iY", "بودكاست مشارق", "", "2025-11-29"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XMfHaZM7R2zXbSxBqKIHzt", "بودكاست ضيف شعيب", "", "2025-09-13"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X3v5TJDo_AGwzOCe6eogzZ", "بودكاست ملهمات", "", "2025-07-26"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WqsyDDLniguAwALTJL8KEw", "بودكاست النبي القائد", "", "2025-06-14"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XGyBpzhK0VQYoBk1QYL3xh", "بودكاست قُراء", "", "2024-04-04"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Xtf-XZiyxx6mzqUAqGZ7e_", "بودكاست أسئلة الحدث", "", "2025-03-15"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UgqkAVqLDvxsOqExOLSg_v", "بودكاست مع تميم", "", "2024-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VkzJ_y3fjm3fAo2bkdQ249", "بودكاست ما بعد النفط", "", "2024-10-06"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XVsxbCyfJ3IFyAxN1YkOcC", "بودكاست وسط البلد", "", "2024-06-25"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsBXMTHi8F9hawUipQvzAx1", "منبت", "", "2026-11-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zs65q6VSRxE-D1EMpGekO_x", "دُمْ تَكْ", "", "2026-11-22"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zu0oK7bI9Bx-PN6FweLgedl", "صاد", "", "2025-02-20"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvbMf0DyEMl6t6wUntvPEGZ", "ألف ليلة وليلة", "", "2025-09-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsA03Xa6XPRTz7ueMvSohcp", "جحا", "", "2026-09-13"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsw6ZZTjRnnbrzdeoCfxeH6", "طوّل عمرك", "", "2026-06-03"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8ztYbgPy9_0l6YUW8wW2MX6h", "قصص من فلسطين", "", "2026-03-31"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsymwvM-TutLMFNluhJhoJP", "جرعة تاريخ", "", "2026-03-04"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zt7t-9gKtzX7cDCX7cbJbOs", "معلوم", "", "2026-02-11"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsDxEf9yU3bWPZQVc_WIQDU", "عيب", "", "2025-10-19"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuptseqf4lH2KgF9qnIH9jL", "جرائم وغموض", "", "2025-07-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsf2g6sTDmkeIoXjrNzSxZF", "ماتريوشكا", "J2KqP14eTXM", "2021-01-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsmSCKiOz5FgyjeEIR9esTr", "إياب", "", "2025-03-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsvTwgKaJz7TplrqnKD6ZWr", "مشغول", "", "2024-02-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuzgy7PRtpNcCn5nq04pXqU", "تيكي تاكا", "", "2021-01-21"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuCA8gA9W1wOZyBhASHpWrq", "المستجد", "", "2021-01-24"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvD_AVuk0FmoDiCKbrzRbNa", "مقصودة", "", "2021-06-10"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvjNaFK6EHr0psBoBn2Trgh", "عمر بن سعيد", "", "2021-03-04"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLICRzSbMnQ4U", "امريكا بالعربي", "", "2026-10-14"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ", "بودكاست لعله خير", "", "2023-05-19"]];
+let ytMine=store.get('ytMine2',[]),ytHidden=store.get('ytHidden2',[]),ytSel='new',ytVids=[],ytOpen=null;
+const plOk=id=>/^PL[\w-]{8,40}$/.test(id);
+function ytChNames(){const o=Object.assign({},YT_CH);ytMine.forEach(c=>o[c.id]=c.n);return o}
+function ytPods(){
+  const mine=ytMine.flatMap(c=>c.p.map(x=>[c.id,x[0],x[1],x[2]||'','']));
+  return YT_P.concat(mine).filter(p=>!ytHidden.includes(p[0])&&plOk(p[1]));
+}
+const plImg=p=>p[3]?`https://i.ytimg.com/vi/${p[3]}/hqdefault.jpg`:`https://i.ytimg.com/pl_c/${p[1]}/studio_square_thumbnail.jpg`;
+async function plFeed(pl){
+  const k='yp_'+pl;const c=cacheGet(k,3*36e5);if(c)return c;
+  const x=new DOMParser().parseFromString(await getText('https://www.youtube.com/feeds/videos.xml?playlist_id='+pl),'text/xml');
   const out=[...x.getElementsByTagName('entry')].map(e=>{
     const v=(e.getElementsByTagName('yt:videoId')[0]?.textContent||'').trim();
     const link=e.querySelector('link')?.getAttribute('href')||'';
-    return{v,t:(e.getElementsByTagName('title')[0]?.textContent||'').trim(),d:e.getElementsByTagName('published')[0]?.textContent||'',ch,cid:id,short:/\/shorts\//.test(link)};
+    return{v,t:(e.getElementsByTagName('title')[0]?.textContent||'').trim(),d:e.getElementsByTagName('published')[0]?.textContent||'',pl,short:/\/shorts\//.test(link)};
   }).filter(e=>/^[\w-]{11}$/.test(e.v)&&!e.short);
   cacheSet(k,out);return out;
 }
+// الأحدث: من البودكستات النشطة فقط (آخر حلقة خلال 45 يوماً) لتوفير البيانات
 async function loadYT(){
-  const r=await pool(ytChannels(),3,c=>ytFeed(c[0]).catch(()=>[]));
-  ytVids=r.flat().filter(Boolean).sort((a,b)=>new Date(b.d)-new Date(a.d));
+  const pods=ytPods(),names=Object.fromEntries(pods.map(p=>[p[1],p[2]]));
+  const act=pods.filter(p=>!p[4]||Date.now()-new Date(p[4])<45*864e5).slice(0,12);
+  const r=await pool(act,3,p=>plFeed(p[1]).catch(()=>[]));
+  ytVids=r.flat().filter(Boolean).map(v=>Object.assign({},v,{ch:names[v.pl]||''})).sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,60);
   return ytVids;
 }
-function ytCard(v){return `<div class="yv" data-yv="${esc(v.v)}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch)} · ${ago(v.d)}</small></div></div>`}
-function bindYT(root){root.querySelectorAll('[data-yv]').forEach(el=>el.onclick=()=>openYT(el.dataset.yv))}
+function ytCard(v){return `<div class="yv" data-yv="${esc(v.v)}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch||'')} · ${ago(v.d)}</small></div></div>`}
+function plCard(p){return `<div class="pc" data-ypl="${esc(p[1])}"><img loading="lazy" src="${esc(plImg(p))}" alt="" style="object-fit:cover"><b>${esc(p[2])}</b><span>${esc(ytChNames()[p[0]]||'')}</span></div>`}
+function bindYT(root){
+  root.querySelectorAll('[data-yv]').forEach(el=>el.onclick=()=>openYT(el.dataset.yv));
+  root.querySelectorAll('[data-ypl]').forEach(el=>el.onclick=()=>{ytOpen=el.dataset.ypl;if(cur!=='yt')go('yt');else renderYT()});
+}
 function openYT(id){
   if(!/^[\w-]{11}$/.test(id))return;
   if(A&&A.openYT){if(!au.paused){wantPlay=false;au.pause()}A.openYT(id);return}
@@ -1161,56 +1262,104 @@ function openYT(id){
 }
 function renderYTHome(){
   const l=ytVids.slice(0,12);
-  $('ytHome').innerHTML=l.length?`<div class="row ytr">${l.map(ytCard).join('')}</div>`:`<div class="empty">${A?'تعذر جلب الفيديوهات':'يعمل داخل تطبيق أندرويد'}</div>`;
+  $('ytHome').innerHTML=l.length?`<div class="row ytr">${l.map(ytCard).join('')}</div>`:`<div class="empty">${A?'تعذر جلب الحلقات':'يعمل داخل تطبيق أندرويد'}</div>`;
   bindYT($('ytHome'));
 }
 async function renderYT(){
-  $('ytTip').innerHTML=store.get('ytTipOff',false)?'':`<div class="note" style="margin:0">لتوفير البيانات: في تطبيق يوتيوب افتح <b>الإعدادات ← جودة الفيديو ← على شبكات الجوّال ← توفير البيانات</b>. تطبيقنا لا يستطيع فرض الجودة على يوتيوب، لكن هذا الإعداد يطبّقها تلقائياً على كل الفيديوهات. <button class="btn" id="ytTipX" style="margin-top:8px;min-height:34px;padding:6px 12px">فهمت</button></div>`;
+  $('ytTip').innerHTML=store.get('ytTipOff',false)?'':`<div class="note" style="margin:0">لتوفير البيانات: في تطبيق يوتيوب افتح <b>الإعدادات ← جودة الفيديو ← على شبكات الجوّال ← توفير البيانات</b>. <button class="btn" id="ytTipX" style="margin-top:8px;min-height:34px;padding:6px 12px">فهمت</button></div>`;
   if($('ytTipX'))$('ytTipX').onclick=()=>{store.set('ytTipOff',true);renderYT()};
-  const chs=ytChannels();
-  $('ytCh').innerHTML=`<button class="chip ${ytSel==='all'?'on':''}" data-yc="all">الكل</button>`+chs.map(c=>`<button class="chip ${ytSel===c[0]?'on':''}" data-yc="${esc(c[0])}">${esc(c[1])}</button>`).join('')+`<button class="chip" id="ytAdd">+ قناة</button><button class="chip" id="ytMan">إدارة</button>`;
+  const pods=ytPods(),names=ytChNames(),chs=[...new Set(pods.map(p=>p[0]))];
+  // صفحة بودكست واحد
+  if(ytOpen){
+    const p=pods.find(x=>x[1]===ytOpen);
+    $('ytCh').innerHTML=`<button class="chip" id="ytBack">→ رجوع</button>`;$('ytBack').onclick=()=>{ytOpen=null;renderYT()};
+    $('ytList').innerHTML=`<div class="pd-top" style="margin-bottom:14px"><img src="${esc(p?plImg(p):'')}" alt=""><div><h1>${esc(p?p[2]:'')}</h1><p>${esc(p?names[p[0]]||'':'')} · يوتيوب</p></div></div>`+loading;
+    let l=[];try{l=await plFeed(ytOpen)}catch(e){}
+    if(!ytOpen)return;
+    $('ytList').querySelector('.loading')?.remove();
+    $('ytList').insertAdjacentHTML('beforeend',l.length?l.map(v=>ytCard(Object.assign({},v,{ch:p?p[2]:''}))).join('')+'<div class="empty" style="padding:12px">تظهر آخر 15 حلقة. للحلقات الأقدم افتح القائمة في يوتيوب.</div>':'<div class="empty">تعذر جلب الحلقات</div>');
+    bindYT($('ytList'));return;
+  }
+  $('ytCh').innerHTML=[['live','🔴 مباشر الآن'],['new','الأحدث'],['all','كل البودكستات']].map(([k,n])=>`<button class="chip ${ytSel===k?'on':''}" data-yc="${k}">${n}</button>`).join('')+chs.map(c=>`<button class="chip ${ytSel===c?'on':''}" data-yc="${esc(c)}">${esc(names[c]||'قناة')}</button>`).join('')+`<button class="chip" id="ytAdd">+ قناة</button><button class="chip" id="ytMan">إدارة</button>`;
   $('ytCh').querySelectorAll('[data-yc]').forEach(b=>b.onclick=()=>{ytSel=b.dataset.yc;renderYT()});
   $('ytAdd').onclick=ytAddSheet;$('ytMan').onclick=ytManage;
-  if(!ytVids.length){$('ytList').innerHTML=loading;await loadYT();renderYTHome()}
-  const l=ytSel==='all'?ytVids.slice(0,80):ytVids.filter(v=>v.cid===ytSel);
-  $('ytList').innerHTML=l.length?l.map(ytCard).join(''):`<div class="empty">${A?'لا توجد فيديوهات أو تعذر الاتصال':'قسم يوتيوب يعمل داخل تطبيق أندرويد'}</div>`;
+  if(ytSel==='live'){
+    $('ytList').innerHTML=loading;
+    const l=await liveNow(false);if(ytSel!=='live')return;
+    $('ytList').innerHTML=`<div class="note" style="margin:0 0 12px">بث حي الآن لبودكستات عربية على يوتيوب. يُفحص عند فتح هذا القسم فقط (حوالي 1 ميغا) ويتجدد كل 15 دقيقة. <button class="btn" id="liveRe" style="margin-top:8px;min-height:34px;padding:6px 12px">تحديث الآن</button></div>`+
+      (l===null?`<div class="empty">${A?'تعذر الاتصال بيوتيوب':'البث المباشر يعمل داخل تطبيق أندرويد'}</div>`:l.length?l.map(v=>`<div class="yv" data-yv="${esc(v.v)}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><span class="lvb">● مباشر</span></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch)}${v.w?' · '+esc(v.w):''}</small></div></div>`).join(''):'<div class="empty">لا يوجد بث مباشر لبودكست عربي الآن. جرّب لاحقاً.</div>');
+    if($('liveRe'))$('liveRe').onclick=async()=>{$('ytList').innerHTML=loading;await liveNow(true);renderYT()};
+    bindYT($('ytList'));return;
+  }
+  if(ytSel==='new'){
+    if(!ytVids.length){$('ytList').innerHTML=loading;await loadYT();renderYTHome()}
+    $('ytList').innerHTML=ytVids.length?ytVids.map(ytCard).join(''):`<div class="empty">${A?'تعذر الاتصال بيوتيوب':'قسم يوتيوب يعمل داخل تطبيق أندرويد'}</div>`;
+  }else{
+    const l=(ytSel==='all'?pods:pods.filter(p=>p[0]===ytSel)).slice().sort((a,b)=>(b[4]||'9').localeCompare(a[4]||'9'));
+    $('ytList').innerHTML=l.length?`<div class="grid">${l.map(plCard).join('')}</div>`:'<div class="empty">لا توجد بودكستات</div>';
+  }
   bindYT($('ytList'));
 }
+let liveCache=store.get('live',null);
+const LIVE_BAD=/موسيق|music|relax|sleep|نوم|استرخاء|asmr|ميكس|mix|lofi|beats|cartoon|كرتون|اغاني|أغاني/i;
+async function liveNow(force){
+  if(!force&&liveCache&&Date.now()-liveCache.at<15*6e4)return liveCache.l;
+  if(!A)return null;
+  try{
+    const t=await getText('https://www.youtube.com/results?search_query='+encodeURIComponent('بودكاست')+'&sp=EgJAAQ%253D%253D&hl=ar');
+    const m=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);if(!m)return null;
+    const out=[];
+    JSON.stringify(JSON.parse(m[1]),(k,v)=>{
+      if(k==='videoRenderer'&&v&&/^[\w-]{11}$/.test(v.videoId||'')){
+        const live=/LIVE/.test(JSON.stringify(v.badges||[])+JSON.stringify(v.thumbnailOverlays||[]));
+        const title=(v.title?.runs||[]).map(r=>r.text).join('').slice(0,150);
+        const ch=String(v.ownerText?.runs?.[0]?.text||'').slice(0,60);
+        if(live&&langOf(title)==='ar'&&!LIVE_BAD.test(title+' '+ch))out.push({v:v.videoId,t:title,ch,w:(v.viewCountText?.runs||[]).map(r=>r.text).join('').slice(0,30)});
+      }return v});
+    liveCache={at:Date.now(),l:out.slice(0,20)};store.set('live',liveCache);return liveCache.l;
+  }catch(e){return liveCache?liveCache.l:null}
+}
 function ytAddSheet(){
-  $('sheet').innerHTML=`<h4>إضافة قناة يوتيوب</h4><p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">الصق رابط القناة أو اسمها بعد @، مثل: <span dir="ltr">@Da7ee7</span></p>
+  $('sheet').innerHTML=`<h4>إضافة قناة بودكست من يوتيوب</h4><p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">الصق رابط القناة أو اسمها بعد @. تُضاف فقط قوائم البودكست الرسمية في القناة، لا الفيديوهات العادية.</p>
   <div class="search"><input id="ytIn" dir="ltr" placeholder="https://youtube.com/@..." autocomplete="off"><button id="ytGo">إضافة</button></div><div id="ytMsg" style="margin-top:10px;font-size:13.5px;color:var(--tx2)"></div>`;
   $('modal').classList.add('on');$('ytGo').onclick=ytResolve;
 }
 async function ytResolve(){
-  let s=$('ytIn').value.trim();const msg=$('ytMsg');
-  let m=s.match(/(UC[\w-]{22})/),url='';
-  if(m)url='https://www.youtube.com/channel/'+m[1];
-  else{m=s.match(/@([\w.\-\u0600-\u06FF]{2,100})/);if(m)url='https://www.youtube.com/@'+encodeURIComponent(m[1]);}
-  if(!url){msg.textContent='اكتب رابط القناة أو @الاسم';return}
+  const s=$('ytIn').value.trim(),msg=$('ytMsg');
+  let m=s.match(/(UC[\w-]{22})/),path='';
+  if(m)path='channel/'+m[1];else{m=s.match(/@([\w.\-؀-ۿ]{2,100})/);if(m)path='@'+encodeURIComponent(m[1])}
+  if(!path){msg.textContent='اكتب رابط القناة أو @الاسم';return}
   if(!A){msg.textContent='الإضافة تعمل داخل تطبيق أندرويد';return}
-  msg.textContent='جارٍ البحث عن القناة...';
+  msg.textContent='جارٍ البحث عن بودكستات القناة...';
   try{
-    const t=await getText(url);
-    const id=(t.match(/"externalId":"(UC[\w-]{22})"/)||t.match(/youtube\.com\/channel\/(UC[\w-]{22})/)||[])[1];
-    let name=(t.match(/<meta property="og:title" content="([^"]{1,120})"/)||[])[1]||'قناة';
-    name=plain(name);
-    if(!id){msg.textContent='لم أجد القناة، تأكد من الرابط';return}
-    if(ytChannels().some(c=>c[0]===id)){msg.textContent='القناة موجودة مسبقاً';return}
-    const f=await ytFeed(id);
-    ytMine.push([id,name.slice(0,40)]);store.set('ytMine',ytMine);ytHidden=ytHidden.filter(x=>x!==id);store.set('ytHidden',ytHidden);
-    closeSheet();toast('أضيفت: '+name.slice(0,30));ytVids=[];ytSel=id;renderYT();
+    const t=await getText('https://www.youtube.com/'+path+'/podcasts');
+    const id=(t.match(/"externalId":"(UC[\w-]{22})"/)||[])[1];
+    const name=plain((t.match(/<meta property="og:title" content="([^"]{1,120})"/)||[])[1]||'قناة').slice(0,40);
+    const mm=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+    if(!id||!mm){msg.textContent='لم أجد القناة، تأكد من الرابط';return}
+    const d=JSON.parse(mm[1]);
+    const sel=(d.contents?.twoColumnBrowseResultsRenderer?.tabs||[]).map(x=>x.tabRenderer).filter(Boolean).find(x=>x.selected);
+    const items=[];
+    if(/\/podcasts$/.test(sel?.endpoint?.commandMetadata?.webCommandMetadata?.url||''))
+      JSON.stringify(sel,(k,v)=>{if(k==='lockupViewModel'&&v&&v.contentType==='LOCKUP_CONTENT_TYPE_PODCAST'&&plOk(v.contentId||''))items.push([v.contentId,String(v.metadata?.lockupMetadataViewModel?.title?.content||'بودكست').slice(0,80),'']);return v});
+    if(!items.length){msg.textContent='هذه القناة لا تنشر بودكست على يوتيوب (لا يوجد فيها تبويب Podcasts)';return}
+    ytMine=ytMine.filter(c=>c.id!==id).concat({id,n:name,p:items.slice(0,40)});store.set('ytMine2',ytMine);
+    ytHidden=ytHidden.filter(x=>x!==id);store.set('ytHidden2',ytHidden);
+    closeSheet();toast('أضيف '+items.length+' بودكست من '+name);ytVids=[];ytSel=id;renderYT();
   }catch(e){msg.textContent='تعذر الاتصال بيوتيوب، حاول لاحقاً'}
 }
 function ytManage(){
-  const chs=ytChannels();
-  $('sheet').innerHTML='<h4>القنوات</h4>'+chs.map(c=>`<div class="ep"><div class="ep-i"><b>${esc(c[1])}</b></div><button class="btn" data-yd="${esc(c[0])}" style="color:var(--live)">حذف</button></div>`).join('')+(ytHidden.length?'<button class="btn" id="ytRestore" style="margin-top:12px">استعادة القنوات الأساسية</button>':'');
+  const names=ytChNames(),chs=[...new Set(YT_P.map(p=>p[0]).concat(ytMine.map(c=>c.id)))].filter(c=>!ytHidden.includes(c));
+  $('sheet').innerHTML='<h4>القنوات</h4>'+chs.map(c=>`<div class="ep"><div class="ep-i"><b>${esc(names[c]||'قناة')}</b></div><button class="btn" data-yd="${esc(c)}" style="color:var(--live)">إخفاء</button></div>`).join('')+(ytHidden.length?'<button class="btn" id="ytRestore" style="margin-top:12px">إظهار كل القنوات</button>':'');
   $('modal').classList.add('on');
-  $('sheet').querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>{const id=b.dataset.yd;if(YT_DEF.some(c=>c[0]===id))ytHidden.push(id);ytMine=ytMine.filter(c=>c[0]!==id);store.set('ytHidden',ytHidden);store.set('ytMine',ytMine);ytVids=ytVids.filter(v=>v.cid!==id);if(ytSel===id)ytSel='all';ytManage();renderYT();renderYTHome()});
-  if($('ytRestore'))$('ytRestore').onclick=()=>{ytHidden=[];store.set('ytHidden',ytHidden);ytVids=[];closeSheet();renderYT()};
+  $('sheet').querySelectorAll('[data-yd]').forEach(b=>b.onclick=()=>{const id=b.dataset.yd;ytHidden.push(id);ytMine=ytMine.filter(c=>c.id!==id);store.set('ytHidden2',ytHidden);store.set('ytMine2',ytMine);ytVids=[];if(ytSel===id)ytSel='new';ytManage();renderYT()});
+  if($('ytRestore'))$('ytRestore').onclick=()=>{ytHidden=[];store.set('ytHidden2',ytHidden);ytVids=[];closeSheet();renderYT()};
 }
+function toggleDesc(){if(!$('fMore').textContent)return;const o=$('full').classList.toggle('dopen');$('fMore').textContent=o?'أقل ▴':'المزيد ▾'}
+$('fDesc').onclick=toggleDesc;$('fMore').onclick=toggleDesc;
 Object.assign(window,{liveSearch,toggleAuto,go,toggle,skip,openFull,closeFull,sheet,closeSheet,dlCur,doSearch,renderStations,askClear,openSupport});
 /* ================= بدء ================= */
-$('spdBtn').textContent='السرعة '+speed+'x';syncAuto();
+$('spdBtn').textContent='⏩ '+speed+'x';syncAuto();
 applyTheme(theme);greet();
 verifyDls();netTick();setInterval(netTick,1000);
 syncBtns();renderCats();renderCont();pickCat(catOrder()[0]);

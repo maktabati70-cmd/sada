@@ -126,8 +126,8 @@ public class MainActivity extends Activity {
             case AudioManager.AUDIOFOCUS_GAIN:
                 js("window.__focus&&__focus('resume')"); break;
             case AudioManager.AUDIOFOCUS_LOSS:
-                if (System.currentTimeMillis() - focusAt < 1500) return;
-                hasFocus = false;
+                hasFocus = false; // نطلب التركيز من جديد عند التشغيل التالي
+                if (System.currentTimeMillis() - focusAt < 4000) return; // تجاهل فقدان لحظي عند بدء التشغيل
                 js("window.__focus&&__focus('stop')"); break;
         }
     };
