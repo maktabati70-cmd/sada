@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>صدى - البودكست العربي</title>
+<style>
+:root{
+  --bg:#0b0d12;--bg2:#12151c;--card:#181c25;--card2:#1f2430;--line:#2a3040;
+  --tx:#eef1f6;--tx2:#9aa3b5;--acc:#f5a524;--acc2:#ff7a45;--ok:#3ecf8e;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:"Tajawal","Cairo","Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.6}
+body{padding-bottom:150px;min-height:100vh}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 70%,transparent);padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.logo-ic{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--tx2);margin-top:-4px}
+.hbtn{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center}
+main{padding:0 18px}
+.view{display:none;animation:fade .25s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:18px;font-weight:800;margin:22px 0 12px;display:flex;align-items:center;justify-content:space-between}
+h2 .more{font-size:13px;font-weight:500;color:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--acc);color:#1a1206;border-color:var(--acc);font-weight:700}
+.row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+.row::-webkit-scrollbar{display:none}
+.pc{flex:none;width:132px;cursor:pointer}
+.pc img,.ph{width:132px;height:132px;border-radius:14px;object-fit:cover;background:var(--card2)}
+.pc b{display:block;font-size:13.5px;margin-top:7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc span{font-size:12px;color:var(--tx2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.grid .pc{width:auto}.grid .pc img,.grid .ph{width:100%;height:auto;aspect-ratio:1}
+.hero{margin-top:6px;border-radius:22px;padding:20px;background:radial-gradient(circle at 15% 0%,rgba(245,165,36,.35),transparent 60%),linear-gradient(135deg,#1d2230,#141822);border:1px solid var(--line);display:flex;gap:14px;align-items:center;cursor:pointer}
+.hero img{width:86px;height:86px;border-radius:14px;object-fit:cover;flex:none}
+.hero small{color:var(--acc);font-weight:700;font-size:12px}
+.hero b{display:block;font-size:16px;line-height:1.4;margin:2px 0 6px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.search{display:flex;gap:8px;margin-top:6px}
+.search input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;color:var(--tx);font-family:inherit;font-size:15px;outline:none}
+.search input:focus{border-color:var(--acc)}
+.search button{background:var(--acc);color:#1a1206;border-radius:14px;padding:0 18px;font-weight:800}
+.empty{color:var(--tx2);text-align:center;padding:40px 10px;font-size:14px}
+.loading{display:flex;justify-content:center;padding:30px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* podcast page */
+.pd-top{display:flex;gap:16px;align-items:flex-end;margin-top:8px}
+.pd-top img{width:130px;height:130px;border-radius:18px;object-fit:cover;flex:none;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.pd-top h1{font-size:20px;line-height:1.35}
+.pd-top p{color:var(--tx2);font-size:13px;margin:4px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:700}
+.btn.pri{background:var(--acc);color:#1a1206}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--tx2);font-size:14px;padding:6px 0}
+.ep{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.ep-i{flex:1;min-width:0;cursor:pointer}
+.ep-i b{display:block;font-size:14.5px;line-height:1.45}
+.ep-i small{color:var(--tx2);font-size:12px}
+.ep-i .bar{margin-top:6px;width:60%}
+.pbtn{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none}
+.pbtn.on{background:var(--acc);color:#1a1206}
+.done{color:var(--ok)}
+/* mini player */
+#mini{position:fixed;left:10px;right:10px;bottom:72px;z-index:30;background:rgba(31,36,48,.96);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:8px;display:none;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#mini.on{display:flex}
+#mini img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+#mini .t{flex:1;min-width:0;cursor:pointer}
+#mini .t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .t span{font-size:12px;color:var(--tx2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .prog{position:absolute;bottom:0;right:14px;left:14px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+#mini .prog i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:25;background:rgba(11,13,18,.97);border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--tx2);padding:4px 0}
+nav button.on{color:var(--acc)}
+/* full player */
+#full{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#232838,var(--bg) 65%);display:none;flex-direction:column;padding:16px 24px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
+#full.on{display:flex;animation:up .3s}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#full .art{width:min(78vw,340px);aspect-ratio:1;border-radius:22px;object-fit:cover;margin:20px auto 22px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#full h3{font-size:18px;line-height:1.45;text-align:center}
+#full .pod{color:var(--tx2);text-align:center;font-size:14px;margin-top:4px;cursor:pointer}
+#seek{width:100%;margin-top:22px;accent-color:var(--acc);direction:ltr}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);direction:ltr}
+.ctr{display:flex;align-items:center;justify-content:center;gap:26px;margin:16px 0}
+.big{width:74px;height:74px;border-radius:50%;background:var(--acc);color:#1a1206;display:grid;place-items:center;box-shadow:0 10px 30px rgba(245,165,36,.35)}
+.skip{position:relative;width:48px;height:48px;display:grid;place-items:center}
+.skip em{position:absolute;font-size:10px;font-style:normal;font-weight:800;top:17px}
+.opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.opts .btn{font-weight:500}
+.desc{margin-top:18px;color:var(--tx2);font-size:13.5px;background:var(--card);border-radius:14px;padding:14px;white-space:pre-line;max-height:220px;overflow:auto}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+.modal.on{display:flex}
+.sheet{width:100%;background:var(--bg2);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h4{font-size:16px;margin-bottom:12px}
+.sheet .opt{display:block;width:100%;text-align:right;padding:13px 14px;border-radius:12px;font-size:15px}
+.sheet .opt.on{background:var(--card2);color:var(--acc);font-weight:700}
+.about{background:var(--card);border-radius:var(--r);padding:18px;margin-top:14px;font-size:14px;color:var(--tx2)}
+.about b{color:var(--tx)}
+.about a{color:var(--acc);text-decoration:none}
+.toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:var(--card2);padding:10px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1206" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div>
+    <div>صدى<small>كل البودكست العربي في مكان واحد</small></div>
+  </div>
+  <button class="hbtn" onclick="go('about')" aria-label="حول"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+</header>
+
+<main>
+  <section class="view on" id="v-home">
+    <div id="cont"></div>
+    <h2>الأقسام</h2>
+    <div class="chips" id="cats"></div>
+    <div id="catRes" style="margin-top:14px"></div>
+    <div id="featured"></div>
+  </section>
+
+  <section class="view" id="v-search">
+    <h2>ابحث عن أي بودكست</h2>
+    <form class="search" onsubmit="event.preventDefault();doSearch()">
+      <input id="q" placeholder="اسم البودكست أو المقدم أو الموضوع..." autocomplete="off">
+      <button>بحث</button>
+    </form>
+    <div id="sRes" style="margin-top:16px"></div>
+  </section>
+
+  <section class="view" id="v-favs">
+    <h2>مكتبتي</h2>
+    <div id="favList"></div>
+    <h2>سجل الاستماع</h2>
+    <div id="histList"></div>
+  </section>
+
+  <section class="view" id="v-pod"></section>
+
+  <section class="view" id="v-about">
+    <h2>حول التطبيق</h2>
+    <div class="about">
+      <p><b>صدى</b> يجمع البودكستات العربية من دليل Apple Podcasts العام في تطبيق واحد بلا تسجيل. التشغيل يتم مباشرة من خوادم صناع المحتوى.</p>
+      <p style="margin-top:10px">المفضلة وموضع الاستماع تحفظ على جهازك فقط.</p>
+      <p style="margin-top:14px"><b>تطوير أبو عبدالله الشامي</b></p>
+      <p>تواصل مع المطور: <a href="https://wa.me/963968744241">واتساب ‎+963968744241</a></p>
+    </div>
+    <div class="about">
+      <b>مسح البيانات</b>
+      <p style="margin:6px 0 10px">حذف المفضلة وسجل الاستماع من هذا الجهاز.</p>
+      <button class="btn" onclick="clearData()">مسح الكل</button>
+    </div>
+  </section>
+</main>
+
+<div id="mini" onclick="">
+  <img id="mArt" alt="">
+  <div class="t" onclick="openFull()"><b id="mTitle"></b><span id="mPod"></span></div>
+  <button class="pbtn" id="mPlay" onclick="toggle()"></button>
+  <div class="prog"><i id="mProg"></i></div>
+</div>
+
+<nav>
+  <button class="on" data-v="home" onclick="go('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button data-v="search" onclick="go('search')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>بحث</button>
+  <button data-v="favs" onclick="go('favs')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>مكتبتي</button>
+</nav>
+
+<div id="full">
+  <button class="back" onclick="closeFull()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> إخفاء</button>
+  <img class="art" id="fArt" alt="">
+  <h3 id="fTitle"></h3>
+  <div class="pod" id="fPod"></div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+  <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  <div class="ctr">
+    <button class="skip" onclick="skip(30)" aria-label="تقديم 30"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><em>30</em></button>
+    <button class="big" id="fPlay" onclick="toggle()"></button>
+    <button class="skip" onclick="skip(-15)" aria-label="رجوع 15"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><em>15</em></button>
+  </div>
+  <div class="opts">
+    <button class="btn" id="spdBtn" onclick="sheet('speed')">السرعة 1x</button>
+    <button class="btn" id="slpBtn" onclick="sheet('sleep')">مؤقت النوم</button>
+  </div>
+  <div class="desc" id="fDesc"></div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="none"></audio>
+
+<script>
+/* ---------- بيانات ---------- */
+const FEATURED = [
+  {t:'بودكاست فنجان'},{t:'سقراط بودكاست'},{t:'ثمانية'},{t:'الدحيح'},{t:'أبجورة'},
+  {t:'بودكاست عيب'},{t:'كيرنينج كلتشرز'},{t:'الجزيرة بودكاست'},{t:'سوالف بزنس'},
+  {t:'بودكاست مربع'},{t:'أسمار'},{t:'بودكاست مجتمع'}
+];
+const CATS = [
+  {n:'دين وقرآن',q:['تفسير القرآن','السيرة النبوية','محاضرات إسلامية','دروس شرعية']},
+  {n:'حوارات',q:['بودكاست حوار','مقابلات عربية']},
+  {n:'تاريخ',q:['تاريخ','حكايات التاريخ']},
+  {n:'علوم وفكر',q:['علوم بودكاست','فلسفة','فكر']},
+  {n:'أعمال ومال',q:['ريادة أعمال','استثمار','اقتصاد']},
+  {n:'قصص وروايات',q:['قصص','روايات مسموعة','كتب صوتية']},
+  {n:'تطوير الذات',q:['تطوير الذات','علم النفس']},
+  {n:'صحة',q:['صحة','طب']},
+  {n:'تقنية',q:['تقنية','برمجة']},
+  {n:'أطفال',q:['قصص أطفال']},
+  {n:'أخبار',q:['أخبار','سياسة']}
+];
+const COUNTRIES = ['sa','eg','ae'];
+
+/* ---------- تخزين ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem('sada_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('sada_'+k,JSON.stringify(v))}catch(e){}}
+};
+let favs = store.get('favs',{});      // id -> podcast
+let prog = store.get('prog',{});      // epId -> {t,d,done}
+let hist = store.get('hist',[]);      // [{ep,pod}]
+const mem = {};
+
+/* ---------- شبكة: JSONP ---------- */
+function jsonp(url){
+  return new Promise((res,rej)=>{
+    const cb='j'+Date.now()+Math.floor(Math.random()*1e6);
+    const s=document.createElement('script');
+    const tm=setTimeout(()=>{done();rej('timeout')},15000);
+    function done(){clearTimeout(tm);delete window[cb];s.remove()}
+    window[cb]=d=>{done();res(d)};
+    s.onerror=()=>{done();rej('net')};
+    s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+const AR=/[؀-ۿ]/;
+function cacheGet(k){const c=store.get('c_'+k,null);if(c&&Date.now()-c.at<864e5)return c.d;return null}
+function cacheSet(k,d){store.set('c_'+k,{at:Date.now(),d})}
+
+async function searchPods(term,limit=25,arabicOnly=true){
+  const key='s_'+term+limit;
+  if(mem[key])return mem[key];
+  const c=cacheGet(key);if(c)return mem[key]=c;
+  let out=[];
+  for(const cc of COUNTRIES){
+    try{
+      const d=await jsonp(`https://itunes.apple.com/search?media=podcast&entity=podcast&country=${cc}&limit=${limit}&term=${encodeURIComponent(term)}`);
+      out=(d.results||[]).filter(p=>p.feedUrl||p.collectionId);
+      if(arabicOnly)out=out.filter(p=>AR.test(p.collectionName+' '+p.artistName));
+      if(out.length)break;
+    }catch(e){}
+  }
+  out=out.map(slim);
+  if(out.length)cacheSet(key,out);
+  return mem[key]=out;
+}
+function slim(p){return{id:p.collectionId,n:p.collectionName,a:p.artistName,img:p.artworkUrl600||p.artworkUrl100,g:p.primaryGenreName,c:p.trackCount}}
+
+async function episodes(id){
+  if(mem['e'+id])return mem['e'+id];
+  const c=cacheGet('e'+id);if(c)return mem['e'+id]=c;
+  for(const cc of ['sa','us']){
+    try{
+      const d=await jsonp(`https://itunes.apple.com/lookup?id=${id}&entity=podcastEpisode&limit=200&country=${cc}`);
+      const r=d.results||[];
+      const pod=r.find(x=>x.kind==='podcast'||x.wrapperType==='collection'||x.collectionId==id&&!x.episodeUrl);
+      const eps=r.filter(x=>x.episodeUrl).map(e=>({id:e.trackId,t:e.trackName,u:e.episodeUrl,d:e.releaseDate,ms:e.trackTimeMillis,ds:e.description||e.shortDescription||'',img:e.artworkUrl600||e.artworkUrl160}))
+        .sort((a,b)=>new Date(b.d)-new Date(a.d));
+      if(eps.length||pod){const o={pod:pod?slim(pod):null,eps};cacheSet('e'+id,o);return mem['e'+id]=o}
+    }catch(e){}
+  }
+  throw 'fail';
+}
+
+/* ---------- أدوات ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const dur=ms=>{if(!ms)return'';const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+' س '+(m%60)+' د':m+' د'};
+const date=d=>{try{return new Date(d).toLocaleDateString('ar',{year:'numeric',month:'short',day:'numeric'})}catch(e){return''}};
+const loading='<div class="loading"><div class="spin"></div></div>';
+const IC={
+  play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  bplay:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  bpause:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>'
+};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2000)}
+function card(p){
+  return `<div class="pc" onclick="openPod(${p.id})">${p.img?`<img loading="lazy" src="${esc(p.img)}" alt="">`:'<div class="ph"></div>'}<b>${esc(p.n)}</b><span>${esc(p.a)}</span></div>`;
+}
+
+/* ---------- تنقل ---------- */
+let cur='home',prev='home';
+function go(v){
+  if(v!=='pod')prev=v;
+  cur=v;
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='favs')renderLib();
+  if(v==='home')renderCont();
+  window.scrollTo(0,0);
+}
+
+/* ---------- الرئيسية ---------- */
+function renderCont(){
+  const h=hist[0];
+  if(!h){$('cont').innerHTML='';return}
+  const p=prog[h.ep.id]||{};
+  const pc=p.d?Math.min(100,p.t/p.d*100):0;
+  $('cont').innerHTML=`<h2>تابع الاستماع</h2><div class="hero" onclick="resumeLast()"><img src="${esc(h.ep.img||h.pod.img)}" alt=""><div style="flex:1;min-width:0"><small>${esc(h.pod.n)}</small><b>${esc(h.ep.t)}</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pbtn on">${IC.play}</div></div>`;
+}
+function resumeLast(){const h=hist[0];if(h)play(h.ep,h.pod)}
+
+let catIdx=0;
+function renderCats(){
+  $('cats').innerHTML=CATS.map((c,i)=>`<button class="chip ${i===catIdx?'on':''}" onclick="pickCat(${i})">${c.n}</button>`).join('');
+}
+async function pickCat(i){
+  catIdx=i;renderCats();
+  const c=CATS[i];$('catRes').innerHTML=loading;
+  const lists=await Promise.all(c.q.map(q=>searchPods(q,20)));
+  const seen=new Set(),all=[];
+  lists.flat().forEach(p=>{if(!seen.has(p.id)){seen.add(p.id);all.push(p)}});
+  if(catIdx!==i)return;
+  $('catRes').innerHTML=all.length?`<div class="row">${all.slice(0,30).map(card).join('')}</div>`:'<div class="empty">تعذر التحميل، تحقق من الاتصال</div>';
+}
+async function renderFeatured(){
+  $('featured').innerHTML='<h2>الأشهر عربياً</h2>'+loading;
+  const lists=await Promise.all(FEATURED.map(f=>searchPods(f.t,6)));
+  const seen=new Set(),all=[];
+  // من كل بحث نأخذ أول نتيجتين فقط لتبقى القائمة للمشهورين
+  lists.forEach(l=>l.slice(0,2).forEach(p=>{if(!seen.has(p.id)){seen.add(p.id);all.push(p)}}));
+  $('featured').innerHTML='<h2>الأشهر عربياً</h2>'+(all.length?`<div class="grid">${all.map(card).join('')}</div>`:'<div class="empty">لا يوجد اتصال بالإنترنت</div>');
+}
+
+/* ---------- بحث ---------- */
+async function doSearch(){
+  const q=$('q').value.trim();if(!q)return;
+  $('sRes').innerHTML=loading;
+  let r=await searchPods(q,40,false);
+  r.sort((a,b)=>(AR.test(b.n)?1:0)-(AR.test(a.n)?1:0));
+  $('sRes').innerHTML=r.length?`<div class="grid">${r.map(card).join('')}</div>`:'<div class="empty">لا نتائج</div>';
+}
+
+/* ---------- صفحة البودكست ---------- */
+let curPod=null,curEps=[];
+async function openPod(id){
+  go('pod');
+  const v=$('v-pod');
+  v.innerHTML=`<button class="back" onclick="go(prev)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg> رجوع</button>`+loading;
+  try{
+    const {pod,eps}=await episodes(id);
+    curPod=pod||favs[id]||{id,n:'',a:'',img:''};curEps=eps;
+    renderPod();
+  }catch(e){v.innerHTML+='<div class="empty">تعذر تحميل الحلقات</div>';v.querySelector('.loading')?.remove()}
+}
+function renderPod(){
+  const p=curPod,f=!!favs[p.id];
+  $('v-pod').innerHTML=`<button class="back" onclick="go(prev)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg> رجوع</button>
+  <div class="pd-top"><img src="${esc(p.img)}" alt=""><div><h1>${esc(p.n)}</h1><p>${esc(p.a)}${p.g?' · '+esc(p.g):''}</p>
+  <button class="btn ${f?'':'pri'}" onclick="toggleFav()">${f?'✓ في مكتبتي':'+ متابعة'}</button></div></div>
+  <h2>الحلقات <span class="more">${curEps.length}</span></h2>
+  <div id="eps">${curEps.length?curEps.map((e,i)=>epRow(e,i)).join(''):'<div class="empty">لا توجد حلقات متاحة</div>'}</div>`;
+}
+function epRow(e,i){
+  const p=prog[e.id],isCur=now&&now.ep.id===e.id;
+  const pc=p&&p.d?Math.min(100,p.t/p.d*100):0;
+  return `<div class="ep"><div class="ep-i" onclick="playIdx(${i})"><b>${esc(e.t)}</b><small>${date(e.d)}${e.ms?' · '+dur(e.ms):''}${p&&p.done?' · <span class="done">تم الاستماع</span>':''}</small>${pc&&!p.done?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</div>
+  <button class="pbtn ${isCur?'on':''}" onclick="playIdx(${i})">${isCur&&!au.paused?IC.pause:(p&&p.done?IC.check:IC.play)}</button></div>`;
+}
+function playIdx(i){const e=curEps[i];if(now&&now.ep.id===e.id){toggle();return}play(e,curPod)}
+function toggleFav(){
+  const p=curPod;if(favs[p.id])delete favs[p.id];else{favs[p.id]=p;toast('أضيف إلى مكتبتي')}
+  store.set('favs',favs);renderPod();
+}
+
+/* ---------- مكتبتي ---------- */
+function renderLib(){
+  const f=Object.values(favs);
+  $('favList').innerHTML=f.length?`<div class="grid">${f.map(card).join('')}</div>`:'<div class="empty">لم تتابع أي بودكست بعد. افتح بودكست واضغط "متابعة".</div>';
+  $('histList').innerHTML=hist.length?hist.slice(0,30).map((h,i)=>{
+    const p=prog[h.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
+    return `<div class="ep"><div class="ep-i" onclick="playHist(${i})"><b>${esc(h.ep.t)}</b><small>${esc(h.pod.n)}${p.done?' · <span class="done">تم</span>':''}</small>${pc&&!p.done?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</div><button class="pbtn" onclick="playHist(${i})">${IC.play}</button></div>`
+  }).join(''):'<div class="empty">لا يوجد سجل بعد</div>';
+}
+function playHist(i){const h=hist[i];play(h.ep,h.pod)}
+function clearData(){if(!confirm('مسح المفضلة والسجل؟'))return;favs={};prog={};hist=[];store.set('favs',favs);store.set('prog',prog);store.set('hist',hist);toast('تم المسح');renderCont()}
+
+/* ---------- المشغل ---------- */
+const au=$('au');
+let now=null,speed=store.get('speed',1),sleepT=null,sleepEnd=false;
+function play(ep,pod){
+  if(!now||now.ep.id!==ep.id){
+    now={ep,pod};
+    au.src=ep.u;
+    const p=prog[ep.id];
+    au.addEventListener('loadedmetadata',function f(){au.removeEventListener('loadedmetadata',f);if(p&&!p.done&&p.t>5)au.currentTime=p.t-3},{once:true});
+    hist=[{ep:{id:ep.id,t:ep.t,u:ep.u,img:ep.img,d:ep.d,ds:(ep.ds||'').slice(0,1500)},pod},...hist.filter(h=>h.ep.id!==ep.id)].slice(0,60);
+    store.set('hist',hist);
+    fillPlayer();
+  }
+  au.playbackRate=speed;
+  au.play().catch(()=>toast('تعذر تشغيل الحلقة'));
+  $('mini').classList.add('on');
+  setMedia();
+}
+function fillPlayer(){
+  const {ep,pod}=now,img=ep.img||pod.img;
+  $('mArt').src=img;$('fArt').src=img;
+  $('mTitle').textContent=ep.t;$('fTitle').textContent=ep.t;
+  $('mPod').textContent=pod.n;$('fPod').textContent=pod.n;
+  $('fPod').onclick=()=>{closeFull();openPod(pod.id)};
+  $('fDesc').textContent=(ep.ds||'').replace(/<[^>]+>/g,'').trim()||'لا يوجد وصف';
+}
+function toggle(){if(!now)return;au.paused?au.play():au.pause()}
+function skip(s){if(!now)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9),au.currentTime+s))}
+function openFull(){$('full').classList.add('on')}
+function closeFull(){$('full').classList.remove('on')}
+function syncBtns(){
+  const pl=!au.paused;
+  $('mPlay').innerHTML=pl?IC.pause:IC.play;$('fPlay').innerHTML=pl?IC.bpause:IC.bplay;
+  if(cur==='pod'&&curPod&&$('eps'))$('eps').innerHTML=curEps.map((e,i)=>epRow(e,i)).join('');
+  try{window.Android&&Android.playing(pl,now?now.ep.t:'',now?now.pod.n:'')}catch(e){}
+}
+au.addEventListener('play',syncBtns);au.addEventListener('pause',()=>{saveProg();syncBtns()});
+let lastSave=0;
+au.addEventListener('timeupdate',()=>{
+  const d=au.duration||0,t=au.currentTime;
+  if(d){$('mProg').style.width=(t/d*100)+'%';if(!seeking)$('seek').value=t/d*1000}
+  $('tCur').textContent=fmt(t);$('tDur').textContent=fmt(d);
+  if(Date.now()-lastSave>5000){lastSave=Date.now();saveProg()}
+});
+au.addEventListener('ended',()=>{
+  if(now){prog[now.ep.id]={t:0,d:au.duration,done:true};store.set('prog',prog)}
+  if(sleepEnd){sleepEnd=false;$('slpBtn').textContent='مؤقت النوم'}
+  syncBtns();
+});
+au.addEventListener('error',()=>{if(now)toast('تعذر تحميل الصوت')});
+function saveProg(){
+  if(!now||!au.duration)return;
+  const d=au.duration,t=au.currentTime;
+  prog[now.ep.id]={t,d,done:d-t<30};store.set('prog',prog);
+}
+let seeking=false;
+$('seek').addEventListener('input',()=>{seeking=true;if(au.duration)$('tCur').textContent=fmt($('seek').value/1000*au.duration)});
+$('seek').addEventListener('change',()=>{seeking=false;if(au.duration)au.currentTime=$('seek').value/1000*au.duration});
+
+function sheet(kind){
+  let h='';
+  if(kind==='speed'){
+    h='<h4>سرعة التشغيل</h4>'+[0.75,1,1.25,1.5,1.75,2].map(s=>`<button class="opt ${s===speed?'on':''}" onclick="setSpeed(${s})">${s}x</button>`).join('');
+  }else{
+    h='<h4>مؤقت النوم</h4>'+[[0,'إيقاف المؤقت'],[10,'10 دقائق'],[20,'20 دقيقة'],[30,'30 دقيقة'],[60,'ساعة'],[-1,'نهاية الحلقة']].map(([m,l])=>`<button class="opt" onclick="setSleep(${m})">${l}</button>`).join('');
+  }
+  $('sheet').innerHTML=h;$('modal').classList.add('on');
+}
+function setSpeed(s){speed=s;au.playbackRate=s;store.set('speed',s);$('spdBtn').textContent='السرعة '+s+'x';$('modal').classList.remove('on')}
+function setSleep(m){
+  clearTimeout(sleepT);sleepEnd=false;
+  if(m>0){sleepT=setTimeout(()=>{au.pause();$('slpBtn').textContent='مؤقت النوم';toast('أوقف مؤقت النوم التشغيل')},m*60000);$('slpBtn').textContent='النوم بعد '+m+' د'}
+  else if(m<0){sleepEnd=true;$('slpBtn').textContent='النوم: نهاية الحلقة'}
+  else $('slpBtn').textContent='مؤقت النوم';
+  $('modal').classList.remove('on');
+}
+function setMedia(){
+  if(!('mediaSession' in navigator)||!now)return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:now.ep.t,artist:now.pod.n,artwork:[{src:now.ep.img||now.pod.img,sizes:'600x600'}]});
+    navigator.mediaSession.setActionHandler('play',()=>au.play());
+    navigator.mediaSession.setActionHandler('pause',()=>au.pause());
+    navigator.mediaSession.setActionHandler('seekbackward',()=>skip(-15));
+    navigator.mediaSession.setActionHandler('seekforward',()=>skip(30));
+  }catch(e){}
+}
+// زر الرجوع في أندرويد
+window.onBack=function(){
+  if($('modal').classList.contains('on')){$('modal').classList.remove('on');return true}
+  if($('full').classList.contains('on')){closeFull();return true}
+  if(cur!=='home'){go(cur==='pod'?prev:'home');return true}
+  return false;
+};
+window.addEventListener('beforeunload',saveProg);
+
+/* ---------- تشغيل ---------- */
+$('spdBtn').textContent='السرعة '+speed+'x';
+syncBtns();renderCats();renderCont();pickCat(0);renderFeatured();
+</script>
+</body>
+</html>
