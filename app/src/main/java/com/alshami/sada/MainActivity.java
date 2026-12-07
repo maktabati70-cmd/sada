@@ -2,51 +2,173 @@ package com.alshami.sada;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.TrafficStats;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Process;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class MainActivity extends Activity {
-    private WebView web;
+    static final String ASSET_HOME = "file:///android_asset/index.html";
+    String HOME = ASSET_HOME;
+    static MainActivity inst;
+    WebView web;
+    final Handler ui = new Handler(Looper.getMainLooper());
+    final ExecutorService pool = Executors.newFixedThreadPool(4);
+    AudioManager am;
+    AudioFocusRequest focusReq;
+    boolean hasFocus = false;
+    long focusAt = 0;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(Color.parseColor("#0B0D12"));
-        getWindow().setNavigationBarColor(Color.parseColor("#0B0D12"));
+        inst = this;
+        getWindow().setStatusBarColor(Color.parseColor("#0C0D11"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0C0D11"));
         if (Build.VERSION.SDK_INT >= 33)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        am = (AudioManager) getSystemService(AUDIO_SERVICE);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0B0D12"));
+        web.setBackgroundColor(Color.parseColor("#0C0D11"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // ملفات التطبيق فقط: تشغيل الحلقات المحمّلة. لا وصول من الصفحة لقراءة ملفات أخرى عبر JS
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setGeolocationEnabled(false);
+        s.setSupportMultipleWindows(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                String u = r.getUrl().toString();
-                if (u.startsWith("file:")) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}
-                return true;
+                openExternal(r.getUrl().toString());
+                return true; // لا تنتقل الصفحة أبداً خارج واجهة التطبيق
             }
         });
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        HOME = Updater.startUrl(this);
+        web.loadUrl(HOME);
+        if (!HOME.equals(ASSET_HOME)) {
+            // إن لم تقلع الواجهة المحدَّثة خلال 12 ثانية نعود للنسخة المدمجة
+            ui.postDelayed(() -> {
+                if (!uiReady && web != null) {
+                    Updater.rollback(this);
+                    HOME = ASSET_HOME;
+                    web.loadUrl(HOME);
+                }
+            }, 12000);
+        }
+        pool.execute(() -> Updater.check(getApplicationContext()));
     }
 
-    // لا نوقف WebView عند الخروج كي يستمر الصوت في الخلفية
-    @Override protected void onPause() { super.onPause(); }
+    volatile boolean uiReady = false;
+
+    void openExternal(String u) {
+        Uri uri = Uri.parse(u);
+        String sc = uri.getScheme();
+        if (!"https".equals(sc) && !"http".equals(sc)) return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
+    }
+
+    void js(String code) {
+        ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
+    }
+
+    // الجسر يعمل فقط والصفحة هي واجهة التطبيق المحلية
+    boolean trusted() {
+        final String[] u = {null};
+        if (Looper.myLooper() == Looper.getMainLooper()) return web != null && HOME.equals(web.getUrl());
+        java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> { u[0] = web != null ? web.getUrl() : null; l.countDown(); });
+        try { l.await(); } catch (InterruptedException e) { return false; }
+        return HOME.equals(u[0]);
+    }
+
+    /* ===== تركيز الصوت: إيقاف مؤقت عند صوت آخر ثم استئناف ===== */
+    final AudioManager.OnAudioFocusChangeListener focusL = ch -> {
+        switch (ch) {
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
+                js("window.__focus&&__focus('pause')"); break;
+            case AudioManager.AUDIOFOCUS_GAIN:
+                js("window.__focus&&__focus('resume')"); break;
+            case AudioManager.AUDIOFOCUS_LOSS:
+                if (System.currentTimeMillis() - focusAt < 1500) return;
+                hasFocus = false;
+                js("window.__focus&&__focus('stop')"); break;
+        }
+    };
+
+    void requestFocus() {
+        if (hasFocus) return;
+        focusAt = System.currentTimeMillis();
+        int r;
+        if (Build.VERSION.SDK_INT >= 26) {
+            focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setWillPauseWhenDucked(true)
+                    .setOnAudioFocusChangeListener(focusL).build();
+            r = am.requestAudioFocus(focusReq);
+        } else {
+            r = am.requestAudioFocus(focusL, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        }
+        hasFocus = r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    void abandonFocus() {
+        if (!hasFocus) return;
+        if (Build.VERSION.SDK_INT >= 26 && focusReq != null) am.abandonAudioFocusRequest(focusReq);
+        else am.abandonAudioFocus(focusL);
+        hasFocus = false;
+    }
+
+    String netType() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (cm == null) return "none";
+        Network n = cm.getActiveNetwork();
+        NetworkCapabilities c = n == null ? null : cm.getNetworkCapabilities(n);
+        if (c == null) return "none";
+        if (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "wifi";
+        if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "cellular";
+        return "wifi";
+    }
+
+    @Override protected void onPause() { super.onPause(); } // الصوت يستمر في الخلفية
 
     @Override
     public void onBackPressed() {
@@ -57,22 +179,124 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        abandonFocus();
         stopService(new Intent(this, PlayService.class));
+        Downloader.cancelAll();
+        pool.shutdownNow();
+        inst = null;
         web.destroy();
+        web = null;
         super.onDestroy();
     }
 
     class Bridge {
         @JavascriptInterface
-        public void playing(boolean on, String title, String pod) {
-            Intent i = new Intent(MainActivity.this, PlayService.class);
-            if (on) {
-                i.putExtra("t", title);
-                i.putExtra("p", pod);
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
-            } else {
-                stopService(i);
-            }
+        public void fetch(String id, String url) {
+            if (!trusted() || !Net.okUrl(url)) { js("__net(" + JSONObject.quote(id) + ",false,'bad')"); return; }
+            pool.execute(() -> {
+                String code;
+                try {
+                    String t = Net.getText(url, 6 * 1024 * 1024);
+                    code = "__net(" + JSONObject.quote(id) + ",true," + JSONObject.quote(t) + ")";
+                } catch (Exception e) {
+                    code = "__net(" + JSONObject.quote(id) + ",false,'net')";
+                }
+                js(code);
+            });
+        }
+
+        @JavascriptInterface
+        public String net() {
+            JSONObject o = new JSONObject();
+            try {
+                long rx = TrafficStats.getUidRxBytes(Process.myUid()), tx = TrafficStats.getUidTxBytes(Process.myUid());
+                o.put("t", netType());
+                o.put("b", (rx < 0 ? 0 : rx) + (tx < 0 ? 0 : tx));
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void playing(boolean on, String title, String sub) {
+            if (!trusted()) return;
+            ui.post(() -> {
+                Intent i = new Intent(MainActivity.this, PlayService.class);
+                if (on) {
+                    requestFocus();
+                    i.putExtra("t", title == null ? "" : title.length() > 120 ? title.substring(0, 120) : title);
+                    i.putExtra("p", sub == null ? "" : sub.length() > 120 ? sub.substring(0, 120) : sub);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                } else {
+                    abandonFocus();
+                    stopService(i);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void download(String id, String url, String title) {
+            if (!trusted()) return;
+            Downloader.download(MainActivity.this, Downloader.cleanId(id), url, title);
+        }
+
+        @JavascriptInterface
+        public void cache(String id, String url) {
+            if (!trusted()) return;
+            Downloader.cache(MainActivity.this, Downloader.cleanId(id), url);
+        }
+
+        @JavascriptInterface
+        public String cached(String id) {
+            File f = Downloader.cachedFile(MainActivity.this, Downloader.cleanId(id));
+            return f == null ? "" : f.getAbsolutePath();
+        }
+
+        @JavascriptInterface
+        public String files() {
+            JSONArray a = new JSONArray();
+            for (String s : Downloader.downloadedIds(MainActivity.this)) a.put(s);
+            return a.toString();
+        }
+
+        @JavascriptInterface
+        public void del(String id) {
+            if (!trusted()) return;
+            Downloader.delete(MainActivity.this, Downloader.cleanId(id));
+        }
+
+        @JavascriptInterface
+        public void ready() { uiReady = true; }
+
+        @JavascriptInterface
+        public String uiVersion() { return String.valueOf(Updater.currentVersion(MainActivity.this)); }
+
+        @JavascriptInterface
+        public void bars(String color, boolean light) {
+            if (color == null || !color.matches("#[0-9a-fA-F]{6}")) return;
+            ui.post(() -> {
+                int c = Color.parseColor(color);
+                getWindow().setStatusBarColor(c);
+                getWindow().setNavigationBarColor(c);
+                if (web != null) web.setBackgroundColor(c);
+                int f = getWindow().getDecorView().getSystemUiVisibility();
+                int L = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                getWindow().getDecorView().setSystemUiVisibility(light ? (f | L) : (f & ~L));
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            if (!trusted() || text == null || text.length() > 200) return;
+            ui.post(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("code", text));
+            });
+        }
+
+        @JavascriptInterface
+        public void open(String url) {
+            if (!trusted()) return;
+            ui.post(() -> openExternal(url));
         }
     }
 }
