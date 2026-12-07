@@ -214,9 +214,9 @@ nav button.on{color:var(--acc)}
 .big{width:76px;height:76px;border-radius:50%;background:var(--grad);color:var(--on);display:grid;place-items:center;box-shadow:0 12px 30px var(--g1)}
 .skip{position:relative;width:52px;height:52px;display:grid;place-items:center}
 .skip em{position:absolute;font-size:10px;font-style:normal;font-weight:800;top:19px}
-.opts{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px;width:100%}
 .opts::-webkit-scrollbar{display:none}
-.opts .btn{flex:none;font-size:13px;padding:8px 12px;min-height:38px}
+.opts .btn{font-size:13px;padding:8px 6px;min-height:40px;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}.opts .btn[hidden]{display:none!important}
 .opts .btn{font-weight:500;background:var(--glass)}
 .desc{width:100%;color:var(--tx2);font-size:13.5px;line-height:1.75;text-align:center;font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.5em;cursor:pointer;padding:0 6px;white-space:normal}
 .desc::after{content:''}
@@ -737,8 +737,19 @@ function renderCont(){
   if(!h||h.live){$('cont').innerHTML='';return}
   const p=prog[h.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
   if(p.done){$('cont').innerHTML='';return}
-  $('cont').innerHTML=`<h2>تابع الاستماع</h2><div class="hero" id="heroBtn"><img src="${img(h.ep.img||h.pod.img)}" alt=""><div style="flex:1;min-width:0"><small>${esc(h.pod.n)}</small><b>${esc(h.ep.t)}</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pbtn on">${IC.play}</div></div>`;
-  $('heroBtn').onclick=()=>play(h.ep,h.pod);
+  $('cont').innerHTML=`<h2>تابع الاستماع</h2><div class="hero" id="heroBtn"><img src="${img(h.ep.img||h.pod.img)}" alt=""><div style="flex:1;min-width:0"><small>${esc(h.pod.n)}</small><b>${esc(h.ep.t)}</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pbtn on" id="heroPl">${IC.play}</div></div>`;
+  $('heroBtn').dataset.id=h.ep.id;
+  $('heroBtn').onclick=()=>{if(now&&!now.live&&now.ep.id===h.ep.id){toggle();return}play(h.ep,h.pod)};
+  syncCont();
+}
+function syncCont(){
+  const b=$('heroBtn');if(!b)return;
+  if(now&&!now.live&&b.dataset.id!==String(now.ep.id)&&hist[0]&&hist[0].ep.id===now.ep.id){renderCont();return}
+  const mine=now&&!now.live&&b.dataset.id===String(now.ep.id);
+  const pl=mine&&(!au.paused||(wantPlay&&recovering)),ld=mine&&wantPlay&&((!au.paused&&au.readyState<3)||recovering);
+  $('heroPl').innerHTML=ld?IC.load:pl?IC.pause:IC.play;
+  b.classList.toggle('playing',!!pl);
+  if(mine&&au.duration&&isFinite(au.duration)){const i=b.querySelector('.bar i');if(i)i.style.width=Math.min(100,au.currentTime/au.duration*100)+'%'}
 }
 
 let catIdx=-1,catCfg=store.get('catCfg',{order:[],hidden:[]});
@@ -1213,7 +1224,7 @@ function syncBtns(){
   const pl=!au.paused||(wantPlay&&recovering);
   const ld=wantPlay&&now&&((!au.paused&&au.readyState<3)||recovering);
   $('full').classList.toggle('playing',!!(now&&!au.paused&&!ld));
-  carSync();
+  carSync();syncCont();
   $('mPlay').innerHTML=ld?IC.load:pl?IC.pause:IC.play;$('fPlay').innerHTML=ld?IC.bload:pl?IC.bpause:IC.bplay;
   if(ld&&!recovering&&!$('fStatus').textContent)setStatus('جارٍ التحميل...');
   if(!ld&&$('fStatus').textContent==='جارٍ التحميل...')setStatus('');
@@ -1863,9 +1874,11 @@ function ytFromLink(s){
 let queue=store.get('queue',[]);
 function syncQ(){if($('fQ'))$('fQ').textContent='☰ الطابور'+(queue.length?' ('+queue.length+')':'')}
 function addQueue(ep,pod){
+  if(!now){play(ep,pod,false,'');return}
+  if(now.ep.id===ep.id){toast('هذه الحلقة تعمل الآن');return}
   if(queue.some(x=>x.ep.id===ep.id)){toast('موجودة في الطابور');return}
   queue.push({ep:epMin(ep),pod:podMin(pod)});store.set('queue',queue);syncQ();
-  toast(now?'ستُشغَّل بعد الحالية ('+queue.length+' في الطابور)':'أضيفت للطابور');
+  toast('ستُشغَّل بعد الحالية ('+queue.length+' في الطابور)');
 }
 function queueSheet(){
   const draw=()=>{
@@ -1934,7 +1947,7 @@ function carRadio(){
   if(!l.length)return;
   const i=now&&now.live?l.findIndex(s=>s.id===now.ep.id):-1;playStation(l[(i+1)%l.length]);
 }
-au.addEventListener('timeupdate',()=>{if(carOn&&Math.floor(au.currentTime)%2===0)carSync()});
+au.addEventListener('timeupdate',()=>{const s=Math.floor(au.currentTime)%2===0;if(carOn&&s)carSync();if(s&&cur==='home')syncCont()});
 /* ================= توفير البيانات واستهلاك كل بودكست ================= */
 let saver=store.get('saver',false),usage=store.get('usage',{}),usageSaved=0;
 document.body.classList.toggle('saver',saver);

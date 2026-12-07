@@ -101,8 +101,14 @@ public class NewEpJob extends JobService {
     /** أحدث حلقة: من دليل Apple للمعرّفات الرقمية، أو من خلاصة RSS مباشرة */
     static Ep latest(String pid, String feed) throws Exception {
         if (pid.matches("\\d{3,15}")) {
-            JSONObject d = new JSONObject(Net.getText("https://itunes.apple.com/lookup?id=" + pid + "&entity=podcastEpisode&limit=1&country=sa", 512 * 1024));
-            JSONArray r = d.optJSONArray("results");
+            JSONArray r = null;
+            for (String cc : new String[]{"sa", "us"}) {
+                try {
+                    JSONObject d = new JSONObject(Net.getText("https://itunes.apple.com/lookup?id=" + pid + "&entity=podcastEpisode&limit=1&country=" + cc, 512 * 1024));
+                    r = d.optJSONArray("results");
+                    if (r != null && r.length() > 1) break;
+                } catch (Exception ignored) {}
+            }
             if (r == null) return null;
             for (int i = 0; i < r.length(); i++) {
                 JSONObject x = r.getJSONObject(i);

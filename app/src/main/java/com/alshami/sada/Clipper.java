@@ -28,7 +28,7 @@ final class Clipper {
                 if (!(dur > 0) || !(end > start) || end - start > 61) throw new IOException("range");
                 File out = ClipProvider.clipFile(a);
                 File local = localPath == null || localPath.isEmpty() ? null : new File(localPath);
-                if (local != null && local.exists() && local.getAbsolutePath().startsWith(a.getApplicationContext().getExternalFilesDir(null) + "")) {
+                if (local != null && local.exists() && local.getCanonicalPath().startsWith(Downloader.dlDir(a).getCanonicalPath())) {
                     long total = local.length(), from = (long) (total * start / dur), to = Math.min(total, (long) (total * end / dur));
                     if (to - from > MAX) to = from + MAX;
                     try (RandomAccessFile r = new RandomAccessFile(local, "r"); OutputStream os = new FileOutputStream(out)) {

@@ -28,6 +28,7 @@ public class PlayService extends Service {
     private MediaSession ms;
     private String title = "", sub = "";
     private boolean playing = false, fg = false;
+    private Bitmap big;
 
     @Override
     public void onCreate() {
@@ -115,8 +116,7 @@ public class PlayService extends Service {
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "play") : new Notification.Builder(this);
-        Bitmap big = null;
-        try { big = BitmapFactory.decodeResource(getResources(), R.drawable.notif_art); } catch (Exception ignored) {}
+        if (big == null) try { big = BitmapFactory.decodeResource(getResources(), R.drawable.notif_art); } catch (Exception ignored) {}
         nb.setSmallIcon(playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
                 .setContentTitle(title == null || title.isEmpty() ? "صدى" : title)
                 .setContentText(sub == null ? "" : sub)
