@@ -329,6 +329,14 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** يشغّل بودكست يوتيوب داخل التطبيق بالمشغّل الرسمي */
+        @JavascriptInterface
+        public void playYT(String id, String title, String acc) {
+            if (!trusted() || id == null || !id.matches("[A-Za-z0-9_-]{11}")) return;
+            ui.post(() -> startActivity(new Intent(MainActivity.this, YtActivity.class)
+                    .putExtra("id", id).putExtra("t", title == null ? "" : title).putExtra("acc", acc)));
+        }
+
         /** يفتح الفيديو في تطبيق يوتيوب مباشرة، وإن لم يوجد ففي المتصفح */
         @JavascriptInterface
         public void openYT(String id) {
@@ -337,6 +345,17 @@ public class MainActivity extends Activity {
                 Intent app = new Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:" + id)).setPackage("com.google.android.youtube");
                 try { startActivity(app); }
                 catch (Exception e) { openExternal("https://www.youtube.com/watch?v=" + id); }
+            });
+        }
+
+        /** مشاركة نص (اسم الحلقة ورابطها) عبر تطبيقات الهاتف */
+        @JavascriptInterface
+        public void share(String text) {
+            if (!trusted() || text == null) return;
+            final String t = text.length() > 1000 ? text.substring(0, 1000) : text;
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
+                try { startActivity(Intent.createChooser(i, "مشاركة")); } catch (Exception ignored) {}
             });
         }
 
