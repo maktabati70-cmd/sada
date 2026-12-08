@@ -18,8 +18,18 @@ jobs:
       - name: Signing key
         env:
           SADA_KEYSTORE: ${{ secrets.SADA_KEYSTORE }}
+          SADA_PASS: ${{ secrets.SADA_PASS }}
         run: |
-          if [ -n "$SADA_KEYSTORE" ]; then echo "$SADA_KEYSTORE" | base64 -d > app/sada.jks; fi
+          if [ -n "$SADA_KEYSTORE" ]; then
+            printf '%s' "$SADA_KEYSTORE" | tr -d ' \r\n\t' | base64 -d > app/sada.jks || rm -f app/sada.jks
+            P=$(printf '%s' "$SADA_PASS" | tr -cd 'A-Za-z0-9')
+            if [ -f app/sada.jks ] && keytool -list -keystore app/sada.jks -storepass "$P" >/dev/null 2>&1; then
+              echo "Signing key OK"
+            else
+              echo "::warning::مفتاح التوقيع أو كلمة السر غير صحيحة في الأسرار، البناء سيتم بدون مفتاح ثابت"
+              rm -f app/sada.jks
+            fi
+          fi
       - run: gradle assembleDebug --no-daemon
         env:
           SADA_PASS: ${{ secrets.SADA_PASS }}

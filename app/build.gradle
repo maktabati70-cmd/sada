@@ -11,13 +11,15 @@ android {
     }
     // توقيع ثابت: بدونه يتغير مفتاح التوقيع مع كل بناء على GitHub، فيرفض الهاتف تثبيت النسخة الجديدة فوق القديمة
     def ks = file('sada.jks')
-    if (ks.exists() && System.getenv('SADA_PASS')) {
+    // كلمة السر حروف وأرقام فقط: نحذف أي مسافة أو سطر جديد نُسخ معها بالخطأ
+    def pw = (System.getenv('SADA_PASS') ?: '').replaceAll('[^A-Za-z0-9]', '')
+    if (ks.exists() && pw) {
         signingConfigs {
             sada {
                 storeFile ks
-                storePassword System.getenv('SADA_PASS')
+                storePassword pw
                 keyAlias 'sada'
-                keyPassword System.getenv('SADA_PASS')
+                keyPassword pw
             }
         }
         buildTypes {
