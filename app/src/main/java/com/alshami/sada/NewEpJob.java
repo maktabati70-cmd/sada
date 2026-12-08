@@ -66,6 +66,10 @@ public class NewEpJob extends JobService {
         boolean notify = p.getBoolean("notify", false), autoDl = p.getBoolean("autoDl", false);
         JSONArray favs = new JSONArray(p.getString("favs", "[]"));
         JSONObject seen = new JSONObject(p.getString("seen", "{}"));
+        JSONObject tried = new JSONObject(p.getString("tried", "{}"));
+        // بقايا تنزيلات انقطعت (أُوقفت المهمة أو انقطع النت) تأخذ مساحة بلا فائدة
+        File[] parts = Downloader.dlDir(c).listFiles((d, n) -> n.endsWith(".part"));
+        if (parts != null) for (File f : parts) if (System.currentTimeMillis() - f.lastModified() > 3600000L) f.delete();
         List<String[]> fresh = new ArrayList<>(); // [podName, epTitle, podId]
         boolean wifi = isUnmetered(c);
         int downloads = 0;
@@ -80,16 +84,22 @@ public class NewEpJob extends JobService {
             boolean isNew = !prev.isEmpty() && !prev.equals(e.id);
             if (isNew) fresh.add(new String[]{name, e.t, pid});
             // تنزيل تلقائي لأحدث حلقة (حتى 3 في كل مرة) على الواي فاي فقط
-            if (autoDl && wifi && downloads < 3 && (isNew || prev.isEmpty())) {
-                String id = Downloader.cleanId(e.id);
+            // نعيد المحاولة في المرة القادمة إن فشل التنزيل (حتى 3 محاولات لنفس الحلقة)
+            String id = Downloader.cleanId(e.id);
+            if (autoDl && wifi && downloads < 3 && tried.optInt(id, 0) < 3) {
                 if (Downloader.find(Downloader.dlDir(c), id) == null) {
+                    tried.put(id, tried.optInt(id, 0) + 1);
                     JSONObject meta = new JSONObject().put("t", e.t).put("u", e.u).put("img", e.img)
                             .put("pod", new JSONObject().put("id", pid).put("n", name).put("img", f.optString("img")).put("f", f.optString("f")));
-                    if (Downloader.downloadBg(c, id, e.u, meta.toString())) downloads++;
+                    if (Downloader.downloadBg(c, id, e.u, meta.toString())) { downloads++; tried.put(id, 99); }
+                    // نحفظ بعد كل تنزيل: قد يوقف النظام المهمة في أي لحظة
+                    p.edit().putString("seen", seen.toString()).putString("tried", tried.toString()).apply(); // 99: لا نعيد تنزيلها إن حذفها المستخدم
                 }
             }
         }
-        p.edit().putString("seen", seen.toString()).apply();
+        // حتى لا يكبر السجل بلا حد
+        if (tried.length() > 300) tried = new JSONObject();
+        p.edit().putString("seen", seen.toString()).putString("tried", tried.toString()).apply();
         if (notify && !fresh.isEmpty()) notifyNew(c, fresh);
     }
 

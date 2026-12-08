@@ -1272,7 +1272,7 @@ au.addEventListener('ended',()=>{
   const stopHere=sleepEnd;
   wantPlay=false;if(sleepEnd){sleepEnd=false;$('slpBtn').textContent='☾ نوم'}
   syncBtns();
-  if(!stopHere&&queue.length){const n=queue.shift();store.set('queue',queue);syncQ();toast('من الطابور: '+n.ep.t.slice(0,40));play(n.ep,n.pod,false,'');return}
+  if(!stopHere&&queue.length){const n=queue.shift();store.set('queue',queue);syncQ();toast('من الطابور: '+n.ep.t.slice(0,40));playQ(n);return}
   if(autoNext&&!stopHere&&now&&!now.live)playNext();
 });
 /* ---- التشغيل التلقائي للحلقة التالية ---- */
@@ -1300,6 +1300,7 @@ au.addEventListener('error',()=>{if(!au.currentSrc)return;if(now&&now.live&&onli
 function saveProg(){
   if(!now||now.live||!au.duration||!isFinite(au.duration))return;
   const d=au.duration,t=au.currentTime;
+  if(!prog[now.ep.id]){const k=Object.keys(prog);if(k.length>500)k.slice(0,k.length-450).forEach(x=>delete prog[x])}
   prog[now.ep.id]={t,d,done:d-t<30};store.set('prog',prog);
 }
 let seeking=false;
@@ -1872,6 +1873,8 @@ function ytFromLink(s){
 }
 /* ================= طابور التشغيل ================= */
 let queue=store.get('queue',[]);
+// تشغيل من الطابور دون سؤال "كيف تريد الاستماع" (قد تكون تقود أو الشاشة مطفأة)
+function playQ(n){play(n.ep,n.pod,false,localPath(n.ep.id)?'':((now&&now.choice)||(cacheMode==='download'?'download':'direct')))}
 function syncQ(){if($('fQ'))$('fQ').textContent='☰ الطابور'+(queue.length?' ('+queue.length+')':'')}
 function addQueue(ep,pod){
   if(!now){play(ep,pod,false,'');return}
@@ -1938,7 +1941,7 @@ function carSync(){
   $('cProg').style.width=now&&!now.live&&au.duration?(au.currentTime/au.duration*100)+'%':now&&now.live?'100%':'0';
 }
 function carNext(){
-  if(queue.length){const n=queue.shift();store.set('queue',queue);syncQ();play(n.ep,n.pod,false,'');return}
+  if(queue.length){const n=queue.shift();store.set('queue',queue);syncQ();playQ(n);return}
   if(now&&now.live){const l=allStations(),i=l.findIndex(s=>s.id===now.ep.id);playStation(l[(i+1)%l.length]);return}
   if(now)playNext();else window.__ctl('resume');
 }

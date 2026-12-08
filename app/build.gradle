@@ -9,6 +9,22 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    // توقيع ثابت: بدونه يتغير مفتاح التوقيع مع كل بناء على GitHub، فيرفض الهاتف تثبيت النسخة الجديدة فوق القديمة
+    def ks = file('sada.jks')
+    if (ks.exists() && System.getenv('SADA_PASS')) {
+        signingConfigs {
+            sada {
+                storeFile ks
+                storePassword System.getenv('SADA_PASS')
+                keyAlias 'sada'
+                keyPassword System.getenv('SADA_PASS')
+            }
+        }
+        buildTypes {
+            debug { signingConfig signingConfigs.sada }
+            release { signingConfig signingConfigs.sada }
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

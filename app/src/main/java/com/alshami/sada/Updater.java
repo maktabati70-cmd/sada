@@ -17,7 +17,7 @@ import java.security.MessageDigest;
  */
 final class Updater {
     // غيّر هذا السطر إن كان اسم المستودع مختلفاً
-    static final String BASE = "https://raw.githubusercontent.com/maktabati70-cmd/Sada/main/app/src/main/assets/";
+    static final String BASE = "https://raw.githubusercontent.com/maktabati70-cmd/sada/main/app/src/main/assets/";
     static final int MAX = 5 * 1024 * 1024;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("upd", Context.MODE_PRIVATE); }
