@@ -302,6 +302,17 @@ html{scroll-behavior:smooth}
 .row{scroll-snap-type:x proximity}.row>*{scroll-snap-align:start}
 img{transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+.scard.swide{grid-column:1/-1;background:radial-gradient(circle at 10% 0%,var(--g1),transparent 60%),var(--card)}
+.scard small{display:block;color:var(--tx2);font-size:12.5px}.scard b{display:block;font-size:20px;margin:2px 0}.scard.swide b{font-size:30px;color:var(--acc)}
+.scard span{display:block;color:var(--tx2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:12px}
+.sbars>div{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.sbars i{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:var(--line);transition:height .5s}.sbars i.on,.sbars i:not([style*="height:3%"]){background:var(--grad)}
+.sbars em{font-style:normal;font-size:11px;color:var(--tx2);min-height:14px}.sbars small{font-size:10.5px;color:var(--tx2)}
+.srow .rk{width:26px;height:26px;border-radius:50%;background:var(--grad);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.srow .tm{color:var(--acc);font-weight:700;white-space:nowrap}.srow[data-so]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -537,7 +548,7 @@ const store={
   set(k,v){try{localStorage.setItem('sada_'+k,JSON.stringify(v));return true}catch(e){return false}}
 };
 let favs=store.get('favs',{}), prog=store.get('prog',{}), hist=store.get('hist',[]);
-let favEps=store.get('favEps',{}), folders=store.get('folders',null), stats=store.get('stats',{});
+let favEps=store.get('favEps',{}), folders=store.get('folders',null);
 if(!folders){folders=[{id:'later',name:'استمع لاحقاً',items:[]}];store.set('folders',folders)}
 let sfavs=store.get('sfavs',{}), dls=store.get('dls',{}), seen=store.get('seen',{});
 let cacheMode=store.get('listenMode','ask');
@@ -1097,8 +1108,61 @@ function markStation(ok){
 
 /* ================= مكتبتي ================= */
 let libTab='favs';
+/* ================= إحصائيات الاستماع ================= */
+// تُحسب بالوقت الفعلي الذي كان فيه الصوت يعمل (لا بموضع الحلقة)
+let stats=store.get('stats',null),statT=0,statSaved=0;
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+if(!stats||!stats.days){
+  // النسخة السابقة كانت تحفظ الدقائق اليومية فقط: ننقلها
+  const old=stats||{},ok=Object.keys(old).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();
+  stats={since:ok.length?new Date(ok[0]).getTime():Date.now(),days:{},pods:{},eps:{},last:0};
+  ok.forEach(k=>stats.days[k]=+old[k]||0);
+  stats.total=ok.reduce((a,k)=>a+(+old[k]||0),0);
+  // بداية تقريبية من السجل السابق: ما وصلت إليه في كل حلقة
+  hist.slice().reverse().forEach(x=>{const t=Math.round((prog[x.ep.id]||{}).t||0);if(x.live||t<30)return;
+    const k=x.pod.n||'؟';const P=stats.pods[k]||(stats.pods[k]={s:0,n:0,img:x.pod.img||'',id:x.pod.id||''});P.s+=t;P.n++;
+    stats.eps[x.ep.id]={t:x.ep.t,p:k,s:t}});
+  store.set('stats',stats);
+}
+function statTick(){
+  const n=Date.now(),d=(n-statT)/1000;statT=n;
+  if(!now||au.paused||d<=0||d>5)return;
+  const live=now.live,k=live?'📻 '+now.ep.t:(now.pod.n||'؟');
+  stats.days[dayKey()]=(stats.days[dayKey()]||0)+d;stats.total=(stats.total||0)+d;
+  const P=stats.pods[k]||(stats.pods[k]={s:0,n:0,img:now.pod.img||now.ep.img||'',id:live?'':now.pod.id||''});P.s+=d;
+  if(!live){const E=stats.eps[now.ep.id]||(P.n++,stats.eps[now.ep.id]={t:now.ep.t,p:k,s:0});E.s+=d;E.at=n}
+  P.at=n;stats.last=n;stats.lastT=now.ep.t;stats.lastP=live?'بث مباشر':now.pod.n;
+  if(n-statSaved>20000){statSaved=n;statTrim();store.set('stats',stats)}
+}
+function statTrim(){
+  const ks=Object.keys(stats.days).sort();if(ks.length>120)ks.slice(0,ks.length-120).forEach(k=>delete stats.days[k]);
+  const es=Object.entries(stats.eps);if(es.length>400){es.sort((a,b)=>(a[1].at||0)-(b[1].at||0)).slice(0,es.length-350).forEach(([k])=>delete stats.eps[k])}
+}
+const hm=s=>{if(s>0&&s<60)return 'أقل من دقيقة';s=Math.round(s/60);const h=Math.floor(s/60),m=s%60;return h?h+' س'+(m?' '+m+' د':''):m+' د'};
+function renderStats(B){
+  statTick();
+  const day=i=>{const d=new Date();d.setDate(d.getDate()-i);return d};
+  const wk=[...Array(7)].map((_,i)=>{const d=day(6-i);return{d,s:stats.days[dayKey(d)]||0}});
+  const w=wk.reduce((a,x)=>a+x.s,0),pw=[...Array(7)].reduce((a,_,i)=>a+(stats.days[dayKey(day(7+i))]||0),0);
+  const tot=Math.max(stats.total||0,Object.values(stats.pods).reduce((a,x)=>a+x.s,0)),mx=Math.max(60,...wk.map(x=>x.s));
+  const DN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  const pods=Object.entries(stats.pods).sort((a,b)=>b[1].s-a[1].s),eps=Object.values(stats.eps).sort((a,b)=>b.s-a.s).slice(0,5);
+  const diff=pw?Math.round((w-pw)/pw*100):null;
+  B.innerHTML=`<div class="sgrid">
+    <div class="scard swide"><small>هذا الأسبوع</small><b>${hm(w)}</b><span>${diff===null?'آخر 7 أيام':(diff>=0?'▲ ':'▼ ')+Math.abs(diff)+'% عن الأسبوع السابق'}</span></div>
+    <div class="scard"><small>المجموع</small><b>${hm(tot)}</b><span>${Object.keys(stats.eps).length} حلقة</span></div>
+    <div class="scard"><small>آخر استماع</small><b style="font-size:16px">${stats.last?ago(stats.last):'لا يوجد'}</b><span>${esc((stats.lastT||'').slice(0,40))}</span></div>
+  </div>
+  <div class="card"><b>آخر 7 أيام</b><div class="sbars">${wk.map(x=>`<div><em>${x.s>=60?Math.round(x.s/60):''}</em><i style="height:${Math.max(3,x.s/mx*100)}%" class="${dayKey(x.d)===dayKey()?'on':''}"></i><small>${DN[x.d.getDay()]}</small></div>`).join('')}</div><p style="margin-top:6px">الأرقام فوق الأعمدة بالدقائق.</p></div>
+  ${eps.length?`<h2>أكثر الحلقات استماعاً</h2>`+eps.map((e,i)=>`<div class="ep srow"><span class="rk">${i+1}</span><div class="ep-i"><b>${esc(e.t)}</b><small>${esc(e.p)}</small></div><small class="tm">${hm(e.s)}</small></div>`).join(''):''}
+  ${pods.length?`<h2>البودكستات التي استمعت لها</h2>`+pods.slice(0,30).map(([n,x])=>`<div class="ep srow" ${x.id?`data-so="${esc(x.id)}"`:''}><img class="hth" src="${img(x.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b>${esc(n)}</b><small>${x.n?x.n+' حلقة · ':''}${x.at?ago(x.at):''}</small><div class="bar"><i style="width:${tot?pods[0][1].s?x.s/pods[0][1].s*100:0:0}%"></i></div></div><small class="tm">${hm(x.s)}</small></div>`).join(''):'<div class="empty">ابدأ الاستماع وستظهر إحصائياتك هنا.</div>'}
+  <p style="color:var(--tx2);font-size:12.5px;margin:14px 0 4px">تُحسب منذ ${date(stats.since)} على هذا الجهاز. حلقات يوتيوب لا تُحسب لأنها تعمل في مشغّل يوتيوب.</p>
+  <button class="btn" id="stR" style="margin-top:6px">تصفير الإحصائيات</button>`;
+  B.querySelectorAll('[data-so]').forEach(el=>el.onclick=()=>openPod(el.dataset.so));
+  $('stR').onclick=()=>confirmBox('تصفير كل الإحصائيات؟','تصفير',()=>{stats={since:Date.now(),days:{},pods:{},eps:{},last:0,total:0};store.set('stats',stats);renderLib()});
+}
 function renderLib(){
-  const tabs=[['favs','♥ المفضلة'],['lists','قوائمي'],['dls','التنزيلات'],['hist','السجل']];
+  const tabs=[['favs','♥ المفضلة'],['stats','📊 إحصائياتي'],['lists','قوائمي'],['dls','التنزيلات'],['hist','السجل']];
   $('libTabs').innerHTML=tabs.map(([k,n])=>`<button class="chip ${k===libTab?'on':''}" data-lt="${k}">${n}</button>`).join('');
   $('libTabs').querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{libTab=b.dataset.lt;renderLib()});
   const B=$('libBody');
@@ -1115,6 +1179,7 @@ function renderLib(){
     bindItems(B);bindStations(B);bindYT(B);bindYx(B);return;
   }
   if(libTab==='lists'){renderFolders(B);return}
+  if(libTab==='stats'){renderStats(B);return}
   if(libTab==='dls'){
     const l=Object.entries(dls).sort((a,b)=>b[1].at-a[1].at);
     const run=Object.keys(dlProg).filter(id=>pendingDl[id]);
@@ -1125,7 +1190,7 @@ function renderLib(){
     B.querySelectorAll('[data-dd]').forEach(el=>el.onclick=()=>confirmBox('حذف الحلقة من الجهاز؟','حذف',()=>{const id=el.dataset.dd;if(A)A.del(sid(id));delete dls[id];store.set('dls',dls);renderLib()}));
     return;
   }
-  B.innerHTML=statsHTML()+(hist.length?hist.slice(0,40).map((h,i)=>{const p=prog[h.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
+  B.innerHTML=(hist.length?hist.slice(0,40).map((h,i)=>{const p=prog[h.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
     return `<div class="ep"><img class="hth" data-hg="${i}" src="${img(h.ep.img||h.pod.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b data-hp="${i}">${esc(h.ep.t)}</b><small>${h.live?'<span class="live">إذاعة</span> ':''}<span class="lnk" data-hg="${i}">${esc(h.pod.n)}</span>${p.done?' <span class="fin">✓ منتهية</span>':''}</small>${pc&&!p.done?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</div><button class="pbtn" data-hp="${i}">${IC.play}</button></div>`}).join(''):'<div class="empty">لا يوجد سجل بعد</div>');
   B.querySelectorAll('[data-hp]').forEach(el=>el.onclick=()=>{const h=hist[+el.dataset.hp];play(h.ep,h.pod,!!h.live)});
   // الضغط على صورة البودكست أو اسمه يفتح صفحته (أو الإذاعات للبث المباشر)
@@ -1784,27 +1849,6 @@ function shareText(t){
   if(navigator.share){navigator.share({text:t}).catch(()=>{});return}
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('نُسخ النص للمشاركة'),()=>toast('المشاركة غير متاحة هنا'));
 }
-/* ================= إحصائيات الاستماع ================= */
-const dayKey=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-let lastTick=0;
-au.addEventListener('timeupdate',()=>{
-  if(au.paused)return;
-  const n=Date.now();if(lastTick&&n-lastTick<5000){const k=dayKey();stats[k]=(stats[k]||0)+(n-lastTick)/1000}
-  lastTick=n;
-});
-au.addEventListener('pause',()=>{lastTick=0;
-  // نحتفظ بآخر 60 يوماً فقط
-  const ks=Object.keys(stats).sort();if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete stats[k]);
-  store.set('stats',stats)});
-setInterval(()=>{if(!au.paused)store.set('stats',stats)},30000);
-function fmtDur(s){s=Math.round(s/60);return s<60?s+' د':Math.floor(s/60)+' س '+(s%60?(s%60)+' د':'')}
-function statsHTML(){
-  const today=stats[dayKey()]||0;let week=0,all=0;
-  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);week+=stats[dayKey(d)]||0}
-  Object.values(stats).forEach(v=>all+=v);
-  if(all<60)return '';
-  return `<div class="stat"><div><b>${fmtDur(today)}</b><small>اليوم</small></div><div><b>${fmtDur(week)}</b><small>هذا الأسبوع</small></div><div><b>${fmtDur(all)}</b><small>آخر 60 يوماً</small></div></div>`;
-}
 /* ================= صلاحية البودكست ================= */
 // Anchor / Spotify for Podcasters محجوبة في سوريا: نفحص مرة يومياً، فإن لم تعمل نخفي بودكستاتها
 let anchorOk=store.get('anchorOk',null),badPods=store.get('badPods',{});
@@ -2059,6 +2103,8 @@ if(saver){
   btn('fresh',renderFresh,'⬇ تحميل بودكستات جديدة');btn('ytHome',()=>loadYT().then(renderYTHome),'⬇ تحميل يوتيوب');
 }else{renderFeatured().then(renderLatest);renderFresh();loadYT().then(renderYTHome)}
 syncQ();syncBg();
+au.addEventListener('timeupdate',statTick);
+au.addEventListener('pause',()=>{statTick();store.set('stats',stats)});
 window.__st=()=>({q:queue.length,now:now&&now.ep.t,live:!!(now&&now.live)});
 try{A&&A.ready&&A.ready()}catch(e){}
 }
