@@ -72,9 +72,9 @@ header{gap:8px}header>*{flex-shrink:0}header>.logo{flex-shrink:1}
 @keyframes beat{0%,100%{transform:scale(1)}8%{transform:scale(1.12)}16%{transform:scale(1)}24%{transform:scale(1.08)}32%{transform:scale(1)}}
 
 main{padding:0 16px}
-.view{display:none;animation:fade .25s}
+.view{display:none}
 .view.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h2{font-size:18px;font-weight:800;margin:24px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 h2 .sub{font-size:12.5px;font-weight:500;color:var(--tx2)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
@@ -105,7 +105,7 @@ h2 .sub{font-size:12.5px;font-weight:500;color:var(--tx2)}
 
 .hero{border-radius:22px;padding:16px;background:radial-gradient(circle at 10% 0%,var(--g1),transparent 60%),radial-gradient(circle at 90% 100%,var(--g2),transparent 55%),var(--card);border:1px solid var(--line);display:flex;gap:14px;align-items:center;cursor:pointer}
 .hero img{width:74px;height:74px;border-radius:14px;object-fit:cover;flex:none}
-.hero small{color:var(--acc);font-weight:700;font-size:12px}
+.hero small{color:var(--tx2);font-weight:600;font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hlab{display:flex;align-items:center;gap:6px;color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.2px}.hlab .eq{height:11px}#cont:not(:empty){margin:12px 0 4px}#cont .hero{transition:transform .2s,box-shadow .3s}#cont .hero.playing{box-shadow:0 8px 28px -10px var(--acc)}#cont .hero b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0 2px}#cont .bar{margin-top:8px}
 .hero b{display:block;font-size:15px;line-height:1.4;margin:2px 0 6px}
 .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--grad)}
@@ -291,6 +291,17 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 .ytr .yv{flex:none;width:260px;flex-direction:column;margin:0;scroll-snap-align:start}
 .ytr .yv .th2{width:100%}
 .ver{color:var(--tx2);font-size:12px;text-align:center;margin-top:16px}
+
+/* سلاسة: ظهور ناعم للعناصر، ضغط محسوس، تمرير ناعم */
+html{scroll-behavior:smooth}
+.view.on>*{animation:fade .32s cubic-bezier(.2,.8,.2,1) both}
+.view.on>*:nth-child(2){animation-delay:.03s}.view.on>*:nth-child(3){animation-delay:.06s}.view.on>*:nth-child(4){animation-delay:.09s}.view.on>*:nth-child(n+5){animation-delay:.12s}
+.pc,.nw,.yv,.st,.ep,.hero,.chip,.btn,.opt{transition:transform .16s ease,background-color .2s,border-color .2s,opacity .2s}
+.pc:active,.nw:active,.yv:active,.st:active,.hero:active{transform:scale(.975)}
+.chips{scroll-behavior:smooth;scroll-snap-type:x proximity}.chips .chip{scroll-snap-align:start}
+.row{scroll-snap-type:x proximity}.row>*{scroll-snap-align:start}
+img{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -312,13 +323,13 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 <main>
   <section class="view on" id="v-home">
     <form class="hsearch" onsubmit="event.preventDefault();homeSearch()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" enterkeyhint="search" placeholder="ابحث عن بودكست أو إذاعة قرآن..." autocomplete="off"></form>
+    <div id="cont"></div>
     <h2>الأقسام</h2>
     <div class="chips" id="cats"></div>
     <div id="catPage" hidden></div>
     <div id="homeGen">
     <h2>أحدث الحلقات <span class="sub" id="latestSub"></span></h2>
     <div id="latest"><div class="skel"><i></i><i></i></div></div>
-    <div id="cont"></div>
     <h2>بودكست يوتيوب جديد <span class="sub" style="cursor:pointer;color:var(--acc)" onclick="go('yt')">عرض الكل</span></h2>
     <div id="ytHome"><div class="skel"><i></i><i></i></div></div>
     <h2>بودكست جديدة <span class="sub">من Podeo ومصادر أخرى</span></h2>
@@ -337,7 +348,7 @@ h2{justify-content:flex-start}h2 .sub,h2 .live{margin-right:auto}
 
   <section class="view" id="v-yt">
     <h2>بودكست يوتيوب <span class="sub">يُشغَّل داخل التطبيق</span></h2>
-    <form class="search" id="ytLinkF" style="margin-bottom:10px"><input id="ytLink" dir="ltr" placeholder="الصق رابط أي فيديو يوتيوب للاستماع إليه" autocomplete="off"><button>▶</button></form>
+    <form class="search" id="ytLinkF" style="margin-bottom:10px"><input id="ytLink" type="search" enterkeyhint="search" placeholder="ابحث عن بودكست أو الصق رابطاً" autocomplete="off"><button aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>
     <div id="ytTip"></div>
     <div class="chips" id="ytCh" style="margin-top:12px"></div>
     <div id="ytList" style="margin-top:14px"></div>
@@ -735,23 +746,31 @@ function toggleEpFav(id){
 }
 
 function renderCont(){
-  const h=hist[0];
-  if(!h||h.live){$('cont').innerHTML='';return}
-  const p=prog[h.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
-  if(p.done){$('cont').innerHTML='';return}
-  $('cont').innerHTML=`<h2>تابع الاستماع</h2><div class="hero" id="heroBtn"><img src="${img(h.ep.img||h.pod.img)}" alt=""><div style="flex:1;min-width:0"><small>${esc(h.pod.n)}</small><b>${esc(h.ep.t)}</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pbtn on" id="heroPl">${IC.play}</div></div>`;
+  // المصدر: ما يعمل الآن، وإلا آخر ما سمعته
+  const h=now?{ep:now.ep,pod:now.pod,live:now.live}:hist[0];
+  if(!h){$('cont').innerHTML='';return}
+  const p=prog[h.ep.id]||{};
+  if(!now&&(h.live||p.done)){$('cont').innerHTML='';return}
+  const pc=p.d?Math.min(100,p.t/p.d*100):0;
+  $('cont').innerHTML=`<div class="hero" id="heroBtn"><img src="${img(h.ep.img||h.pod.img)}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><div class="hlab" id="heroLab"></div><b>${esc(h.ep.t)}</b><small>${esc(h.live?'بث مباشر':h.pod.n)}</small>${h.live?'':`<div class="bar"><i style="width:${pc}%"></i></div>`}</div><div class="pbtn on" id="heroPl">${IC.play}</div></div>`;
   $('heroBtn').dataset.id=h.ep.id;
-  $('heroBtn').onclick=()=>{if(now&&!now.live&&now.ep.id===h.ep.id){toggle();return}play(h.ep,h.pod)};
+  $('heroBtn').onclick=e=>{
+    if(now&&now.ep.id===h.ep.id){if(e.target.closest('#heroPl'))toggle();else openFull();return}
+    play(h.ep,h.pod);
+  };
   syncCont();
 }
 function syncCont(){
-  const b=$('heroBtn');if(!b)return;
-  if(now&&!now.live&&b.dataset.id!==String(now.ep.id)&&hist[0]&&hist[0].ep.id===now.ep.id){renderCont();return}
-  const mine=now&&!now.live&&b.dataset.id===String(now.ep.id);
+  const b=$('heroBtn');
+  if(!b){if(now&&cur==='home')renderCont();return}
+  if(now&&b.dataset.id!==String(now.ep.id)){renderCont();return}
+  const mine=now&&b.dataset.id===String(now.ep.id);
   const pl=mine&&(!au.paused||(wantPlay&&recovering)),ld=mine&&wantPlay&&((!au.paused&&au.readyState<3)||recovering);
   $('heroPl').innerHTML=ld?IC.load:pl?IC.pause:IC.play;
+  const lab=!now?'كنت تستمع':(pl||ld||(mine&&wantPlay))?'تستمع حالياً':'أكمل الاستماع';
+  $('heroLab').innerHTML=(pl?'<span class="eq"><i></i><i></i><i></i></span>':'')+lab;
   b.classList.toggle('playing',!!pl);
-  if(mine&&au.duration&&isFinite(au.duration)){const i=b.querySelector('.bar i');if(i)i.style.width=Math.min(100,au.currentTime/au.duration*100)+'%'}
+  if(mine&&!now.live&&au.duration&&isFinite(au.duration)){const i=b.querySelector('.bar i');if(i)i.style.width=Math.min(100,au.currentTime/au.duration*100)+'%'}
 }
 
 let catIdx=-1,catCfg=store.get('catCfg',{order:[],hidden:[]});
@@ -1514,7 +1533,7 @@ async function loadYT(){
   return ytVids;
 }
 function ytCard(v){return `<div class="yv" data-yv="${esc(v.v)}" data-pl="${esc(v.pl||'')}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch||'')} · ${ago(v.d)}${ytDone[v.v]?' <span class="fin">✓ منتهية</span>':''}</small></div></div>`}
-function plCard(p){return `<div class="pc" data-ypl="${esc(p[1])}"><img loading="lazy" src="${esc(plImg(p))}" alt="" style="object-fit:cover"><b>${esc(p[2])}</b><span>${esc(ytChNames()[p[0]]||'')}</span></div>`}
+function plCard(p){return `<div class="pc" data-ypl="${esc(p[1])}"><img loading="lazy" src="${esc(plImg(p))}" alt="" style="object-fit:cover"><b>${esc(p[2])}</b><span>${esc(ytChNames()[p[0]]||p[5]||'')}</span></div>`}
 function bindYT(root){
   root.querySelectorAll('[data-yv]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-yx]'))return;openYT(el.dataset.yv,(el.querySelector('b')||{}).textContent||'',((el.querySelector('small')||{}).textContent||'').split(' · ')[0].replace('✓ منتهية','').trim(),el.dataset.pl||'')});
   root.querySelectorAll('[data-ypl]').forEach(el=>el.onclick=()=>{ytOpen=el.dataset.ypl;if(cur!=='yt')go('yt');else renderYT()});
@@ -1542,9 +1561,11 @@ async function renderYT(){
   const pods=ytPods(),names=ytChNames(),chs=[...new Set(pods.map(p=>p[0]))];
   // صفحة بودكست واحد
   if(ytOpen){
-    const p=pods.find(x=>x[1]===ytOpen)||(ytTmp&&ytTmp[1]===ytOpen?ytTmp:null);
+    const p=pods.find(x=>x[1]===ytOpen)||ytRes.find(x=>x[1]===ytOpen)||(ytTmp&&ytTmp[1]===ytOpen?ytTmp:null);
+    const followed=pods.some(x=>x[1]===ytOpen);
     $('ytCh').innerHTML=`<button class="chip" id="ytBack">→ رجوع</button>`;$('ytBack').onclick=()=>{ytOpen=null;renderYT()};
-    $('ytList').innerHTML=`<div class="pd-top" style="margin-bottom:14px"><img src="${esc(p?plImg(p):'')}" alt=""><div><h1>${esc(p?p[2]:'')}</h1><p>${esc(p?names[p[0]]||'':'')} · يوتيوب</p></div></div>`+loading;
+    $('ytList').innerHTML=`<div class="pd-top" style="margin-bottom:14px"><img src="${esc(p?plImg(p):'')}" alt=""><div><h1>${esc(p?p[2]:'')}</h1><p>${esc(p?names[p[0]]||p[5]||'':'')} · يوتيوب</p>${p&&!followed&&/^UC/.test(p[0])?'<button class="btn pri" id="ytFol" style="margin-top:8px;min-height:34px;padding:6px 14px">+ أضف لبودكستاتي</button>':''}</div></div>`+loading;
+    if($('ytFol'))$('ytFol').onclick=()=>ytFollow(p);
     let l=[];try{l=await plFeed(ytOpen)}catch(e){}
     if(!ytOpen)return;
     $('ytList').querySelector('.loading')?.remove();
@@ -1554,6 +1575,17 @@ async function renderYT(){
   $('ytCh').innerHTML=[['live','🔴 مباشر الآن'],['new','الأحدث'],['all','كل البودكستات']].map(([k,n])=>`<button class="chip ${ytSel===k?'on':''}" data-yc="${k}">${n}</button>`).join('')+chs.map(c=>`<button class="chip ${ytSel===c?'on':''}" data-yc="${esc(c)}">${esc(names[c]||'قناة')}</button>`).join('')+`<button class="chip" id="ytAdd">+ قناة</button><button class="chip" id="ytMan">إدارة</button>`;
   $('ytCh').querySelectorAll('[data-yc]').forEach(b=>b.onclick=()=>{ytSel=b.dataset.yc;renderYT()});
   $('ytAdd').onclick=ytAddSheet;$('ytMan').onclick=ytManage;
+  if(ytSel==='search'){
+    if(!ytQ){ytSel='new';return renderYT()}
+    $('ytCh').insertAdjacentHTML('afterbegin',`<button class="chip on" data-yc="search">🔍 ${esc(ytQ.slice(0,20))}</button>`);
+    if(!A){$('ytList').innerHTML='<div class="empty">البحث في يوتيوب يعمل داخل تطبيق أندرويد</div>';return}
+    $('ytList').innerHTML=loading;const q=ytQ;
+    let r=null;try{r=await ytSearch(q)}catch(e){}
+    if(ytSel!=='search'||ytQ!==q)return;
+    if(r)ytRes=r;
+    $('ytList').innerHTML=r===null?'<div class="empty">تعذر الاتصال بيوتيوب، حاول مجدداً</div>':r.length?`<div class="note" style="margin:0 0 12px">بودكستات من يوتيوب عن "${esc(q)}". افتح أي بودكست لسماع حلقاته، أو أضفه لقائمتك.</div><div class="grid">${r.map(plCard).join('')}</div>`:`<div class="empty">لم أجد بودكست على يوتيوب عن "${esc(q)}". جرّب كلمة أخرى.</div>`;
+    bindYT($('ytList'));return;
+  }
   if(ytSel==='live'){
     $('ytList').innerHTML=loading;
     const l=await liveNow(false);if(ytSel!=='live')return;
@@ -1590,10 +1622,41 @@ async function liveNow(force){
     liveCache={at:Date.now(),l:out.slice(0,20)};store.set('live',liveCache);return liveCache.l;
   }catch(e){return liveCache?liveCache.l:null}
 }
-$('ytLinkF').onsubmit=e=>{e.preventDefault();const {v,l}=ytFromLink($('ytLink').value);
+$('ytLinkF').onsubmit=e=>{e.preventDefault();const s=$('ytLink').value.trim();if(!s)return;const {v,l}=ytFromLink(s);
   if(l){ytOpen=l;$('ytLink').value='';ytTmp=['',l,'قائمة من رابط','',''];renderYT();return}
   if(v){$('ytLink').value='';openYT(v,'','');return}
-  toast('الرابط غير صحيح')};
+  if(/^https?:|youtu/i.test(s)){toast('الرابط غير صحيح');return}
+  $('ytLink').blur();ytQ=s;ytOpen=null;ytSel='search';renderYT()};
+/* بحث داخل يوتيوب: قوائم البودكست الرسمية فقط (نوع Podcast)، لا الفيديوهات العادية */
+let ytQ='',ytRes=[];
+function ytParsePods(t){
+  const m=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);if(!m)return [];
+  const out=[];
+  JSON.stringify(JSON.parse(m[1]),(k,v)=>{
+    if(k==='lockupViewModel'&&v&&v.contentType==='LOCKUP_CONTENT_TYPE_PODCAST'&&plOk(v.contentId||'')){
+      const md=v.metadata&&v.metadata.lockupMetadataViewModel,js=JSON.stringify(v);
+      const ch=(js.match(/"browseId":"(UC[\w-]{22})"/)||[])[1]||'';
+      const chn=String((JSON.stringify(md&&md.metadata||{}).match(/"content":"([^"]{1,60})"/)||[])[1]||'').replace(/\\[tnr]/g,' ').trim();
+      const vid=(js.match(/\/vi\/([\w-]{11})\//)||[])[1]||'';
+      if(!out.some(x=>x[1]===v.contentId))out.push([ch||'ys',v.contentId,String(md&&md.title&&md.title.content||'بودكست').slice(0,90),vid,'',chn]);
+    }return v});
+  return out;
+}
+async function ytSearch(q){
+  const k='ys_'+normAr(q);const c=cacheGet(k,6*36e5);if(c)return c;
+  const has=/بودكاست|بودكست|podcast/i.test(q),url=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s)+'&sp=EgIQAw%253D%253D&hl=ar';
+  let r=ytParsePods(await getText(url(has?q:q+' بودكاست')));
+  if(r.length<6&&!has)try{ytParsePods(await getText(url(q+' podcast'))).forEach(x=>{if(!r.some(y=>y[1]===x[1]))r.push(x)})}catch(e){}
+  r=r.slice(0,30);cacheSet(k,r);return r;
+}
+function ytFollow(p){
+  if(!/^UC/.test(p[0])){toast('تعذر معرفة القناة');return}
+  let c=ytMine.find(x=>x.id===p[0]);
+  if(!c){c={id:p[0],n:(p[5]||'قناة').slice(0,40),p:[]};ytMine.push(c)}
+  if(!c.p.some(x=>x[0]===p[1]))c.p.push([p[1],p[2],p[3]]);
+  ytHidden=ytHidden.filter(x=>x!==p[0]);store.set('ytHidden2',ytHidden);store.set('ytMine2',ytMine);ytVids=[];
+  toast('أضيف إلى بودكستات يوتيوب');renderYT();
+}
 let ytTmp=null;
 function ytAddSheet(){
   $('sheet').innerHTML=`<h4>إضافة قناة بودكست من يوتيوب</h4><p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">الصق رابط القناة أو اسمها بعد @. تُضاف فقط قوائم البودكست الرسمية في القناة، لا الفيديوهات العادية.</p>
