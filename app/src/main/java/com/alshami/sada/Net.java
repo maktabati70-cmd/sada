@@ -23,7 +23,12 @@ final class Net {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(15000);
             c.setReadTimeout(30000);
-            c.setRequestProperty("User-Agent", "Sada/1.0 (Android podcast app)");
+            // يوتيوب يعطي صفحة مختلفة (بلا بيانات النتائج) لمعرّف متصفح غير معروف
+            if (u.contains("youtube.com/")) {
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+                c.setRequestProperty("Accept-Language", "ar,en;q=0.8");
+                c.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
+            } else c.setRequestProperty("User-Agent", "Sada/1.0 (Android podcast app)");
             int code = c.getResponseCode();
             if (code >= 300 && code < 400) {
                 String loc = c.getHeaderField("Location");

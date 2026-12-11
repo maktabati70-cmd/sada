@@ -1570,15 +1570,32 @@ function greet(){if(!$('greetT'))return;const hr=new Date().getHours();$('greetT
 /* ================= يوتيوب: بودكست فقط ================= */
 // قوائم البودكست الرسمية في القنوات (تبويب Podcasts في يوتيوب)، تم التحقق منها؛ الفيديوهات العادية لا تظهر
 const YT_CH={'UCwjLh640nGXSGa9iHRS31ag':'إذاعة ثمانية','UCrPpkIGpjy4CXC2EsmsCjRw':'أبجورة','UC8vdjzu_0QMQlG9qNT5D_AQ':'إذاعة مختلف','UCMQ18I4n6ccOSNDLfdhrUbQ':'أثير','UC4Q8zyPZlrW6yqH08N6umWQ':'صوت','UCv1QTqaLS4nNaeziuwpajfA':'ضياء عليان'};
-const YT_P=[["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFXTKtkgaHgFxMRNButo9eb", "بودكاست النشرة السينمائية", "", "2026-12-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFtPgxGVKLM5W_b_SBf2ckJ", "بودكاست الفجر", "", "2024-01-01"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE5GVCM_aZtWCLzCzHYA-ho", "بودكاست سوالف بزنس", "", "2026-12-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH6BfF8o6I3QQDCPYhwjBWZ", "بودكاست سقراط", "", "2026-10-27"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEls2kOkiV2CXMezV6oaq8I", "بودكاست فنجان", "", "2026-04-08"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGwvIudtsVFIuKb4N_ods18", "بودكاست ذا قال", "", "2026-05-20"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFmi6C5-aKc6NQ_uXmmA5TP", "بودكاست آدم", "", "2023-02-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEc8c8ZFqPbF4wJBjWnbaAE", "بودكاست أرباح", "", "2026-01-19"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEqeZQVrv5LuWyCGp3EloX6", "بودكاست جادي", "", "2026-02-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnHMFCMcXjIW3Lc2WABGbI_t", "بودكاست أصوات", "", "2024-11-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGmvn7CrbD30RSfNkeqgx22", "بودكاست مرتدة", "", "2025-07-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEuww8BC6HTe-v_8P--aeSV", "بودكاست مربّع", "", "2024-01-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnG9JQSWJ3RHEqION3UL3ITk", "بودكاست السوق", "", "2022-02-21"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE0GOCXQyQ8mPBwj3UqQ168", "بودكاست مع التجّار", "", "2022-01-22"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH8HDCPijZ08XvRrIVkXSTM", "الأكثر تأثيرًا في 2021", "aqY69rT4_II", "2021-12-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGNLaJap1VsuqgCEM7aIroq", "بودكاست أرباع", "dkgPORo5lu8", "2020-05-24"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEx8eDwgL_q-wxhgPx4kD_K", "بودكاست تماس", "Y_7t81Orwp4", "2020-03-24"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLTinW9fIleAQ", "بودكاست أبجورة - الموسم الرابع", "", "2026-11-07"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOy_gPTR8ZEUUZ1PY8BaBM-h", "بودكاست أبجورة - الموسم الثالث", "", "2022-06-10"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOz6dliwii-Hcq-4W_268AYy", "بودكاست أبجورة - الموسم الثاني", "D39T4WulDvE", "2022-08-20"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOyharlKDDZLM_Alo0zXrPjl", "بودكاست أبجورة - الموسم الأول", "Fqx6g9lpMwo", "2022-07-31"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPmQ8udaH-uCaQL1IC2rhfq", "بودكاست أروقة", "", "2025-03-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOQYEV2egy6v10_hIIUjGhV", "بودكاست عوالم", "", "2026-10-14"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSNLQvq3g1guO92LVLyXxUOM", "بودكاست بترولي", "", "2026-12-06"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOuv_Ob6yzTRacNBH3bAKpf", "بودكاست بكرة", "", "2026-12-03"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMcuYa508WJvxTbsRZqy3dM", "بودكاست غلاف", "", "2026-12-02"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMPK7Ray3zelvGq5dQREqXy", "بودكاست مناقشة", "", "2026-11-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPrhhvWuKaobWwelwW7lrlk", "بودكاست مناوب", "", "2026-11-25"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOGR6AbTzkKxZB1bnMjCJi_", "بودكاست شغلة", "", "2026-11-22"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMsTbkcLfLu1539YRB5kUR-", "بودكاست سيرة", "", "2026-10-03"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLJYW45tvNxUA", "من غزة", "", "2026-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6W6q0Ft_ppsFp45x6ohQ-6A", "بودكاست مع تيسير", "", "2026-12-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VEY22s23IuVbkGGYX1TAs3", "بودكاست ديوان أثير", "", "2026-11-30"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLONA3159j9rM", "بودكاست كناية", "", "2026-11-23"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XtolY2J8eWbSR5yldpTSaH", "بودكاست حكايات افريقية", "", "2026-11-16"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLMvjAew4Msmo", "بالتفصيل", "", "2026-11-09"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Ww5QnvyDJ0AhTgACnlpAy_", "بودكاست بعد البث", "", "2026-11-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U3iRmq5CPpr82lI5ugXUBR", "بودكاست البلاد", "", "2026-10-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UKzQtxaJXYTt3GePsdyHtE", "بودكاست على متمه", "", "2026-09-28"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WKN-7KXAh6VWgTomrynptu", "بودكاست مغارب", "", "2026-09-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Uz1pofCehYFKmYC7J6xceH", "بودكاست وسيط", "", "2026-05-25"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XuNnvy0T6fA80asuhD5Q6A", "أصوات الشام", "", "2026-03-21"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X5rU5lb3214vujqGXHWHYh", "بودكاست نظر", "", "2026-02-27"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VqQzV0nK-MB9awGqnAv5J9", "بودكاست ذوو الشأن", "", "2026-02-17"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6V5-YI31oXQn3CsC42CS-FU", "بودكاست سكن", "", "2026-02-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U5oC-yKCa4tYu_6qBDH-iY", "بودكاست مشارق", "", "2025-11-29"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XMfHaZM7R2zXbSxBqKIHzt", "بودكاست ضيف شعيب", "", "2025-09-13"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X3v5TJDo_AGwzOCe6eogzZ", "بودكاست ملهمات", "", "2025-07-26"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WqsyDDLniguAwALTJL8KEw", "بودكاست النبي القائد", "", "2025-06-14"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XGyBpzhK0VQYoBk1QYL3xh", "بودكاست قُراء", "", "2024-04-04"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Xtf-XZiyxx6mzqUAqGZ7e_", "بودكاست أسئلة الحدث", "", "2025-03-15"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UgqkAVqLDvxsOqExOLSg_v", "بودكاست مع تميم", "", "2024-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VkzJ_y3fjm3fAo2bkdQ249", "بودكاست ما بعد النفط", "", "2024-10-06"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XVsxbCyfJ3IFyAxN1YkOcC", "بودكاست وسط البلد", "", "2024-06-25"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsBXMTHi8F9hawUipQvzAx1", "منبت", "", "2026-11-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zs65q6VSRxE-D1EMpGekO_x", "دُمْ تَكْ", "", "2026-11-22"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zu0oK7bI9Bx-PN6FweLgedl", "صاد", "", "2025-02-20"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvbMf0DyEMl6t6wUntvPEGZ", "ألف ليلة وليلة", "", "2025-09-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsA03Xa6XPRTz7ueMvSohcp", "جحا", "", "2026-09-13"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsw6ZZTjRnnbrzdeoCfxeH6", "طوّل عمرك", "", "2026-06-03"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8ztYbgPy9_0l6YUW8wW2MX6h", "قصص من فلسطين", "", "2026-03-31"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsymwvM-TutLMFNluhJhoJP", "جرعة تاريخ", "", "2026-03-04"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zt7t-9gKtzX7cDCX7cbJbOs", "معلوم", "", "2026-02-11"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsDxEf9yU3bWPZQVc_WIQDU", "عيب", "", "2025-10-19"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuptseqf4lH2KgF9qnIH9jL", "جرائم وغموض", "", "2025-07-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsf2g6sTDmkeIoXjrNzSxZF", "ماتريوشكا", "J2KqP14eTXM", "2021-01-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsmSCKiOz5FgyjeEIR9esTr", "إياب", "", "2025-03-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsvTwgKaJz7TplrqnKD6ZWr", "مشغول", "", "2024-02-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuzgy7PRtpNcCn5nq04pXqU", "تيكي تاكا", "", "2021-01-21"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuCA8gA9W1wOZyBhASHpWrq", "المستجد", "", "2021-01-24"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvD_AVuk0FmoDiCKbrzRbNa", "مقصودة", "", "2021-06-10"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvjNaFK6EHr0psBoBn2Trgh", "عمر بن سعيد", "", "2021-03-04"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLICRzSbMnQ4U", "امريكا بالعربي", "", "2026-10-14"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ", "بودكاست لعله خير", "", "2023-05-19"]];
+const YT_P=[["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFXTKtkgaHgFxMRNButo9eb", "بودكاست النشرة السينمائية", "7JGRz4vinjM", "2026-12-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFtPgxGVKLM5W_b_SBf2ckJ", "بودكاست الفجر", "yRLsvV4YKFk", "2024-01-01"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE5GVCM_aZtWCLzCzHYA-ho", "بودكاست سوالف بزنس", "nxuS7WGns7A", "2026-12-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH6BfF8o6I3QQDCPYhwjBWZ", "بودكاست سقراط", "SJvslMvn6_I", "2026-10-27"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEls2kOkiV2CXMezV6oaq8I", "بودكاست فنجان", "qaCbeTJnb3Q", "2026-04-08"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGwvIudtsVFIuKb4N_ods18", "بودكاست ذا قال", "JGHRCM3e3UY", "2026-05-20"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnFmi6C5-aKc6NQ_uXmmA5TP", "بودكاست آدم", "5p11IKaWY2U", "2023-02-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEc8c8ZFqPbF4wJBjWnbaAE", "بودكاست أرباح", "4LT66LgD4Ec", "2026-01-19"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEqeZQVrv5LuWyCGp3EloX6", "بودكاست جادي", "UW45r9BGmbA", "2026-02-07"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnHMFCMcXjIW3Lc2WABGbI_t", "بودكاست أصوات", "w1w7giHQAmk", "2024-11-06"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGmvn7CrbD30RSfNkeqgx22", "بودكاست مرتدة", "5GRMhsKyN8M", "2025-07-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEuww8BC6HTe-v_8P--aeSV", "بودكاست مربّع", "CdtqrZwPDVw", "2024-01-04"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnG9JQSWJ3RHEqION3UL3ITk", "بودكاست السوق", "LookO6LJ4RA", "2022-02-21"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnE0GOCXQyQ8mPBwj3UqQ168", "بودكاست مع التجّار", "h3KcV4GnPyg", "2022-01-22"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnH8HDCPijZ08XvRrIVkXSTM", "الأكثر تأثيرًا في 2021", "aqY69rT4_II", "2021-12-15"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnGNLaJap1VsuqgCEM7aIroq", "بودكاست أرباع", "dkgPORo5lu8", "2020-05-24"], ["UCwjLh640nGXSGa9iHRS31ag", "PLeNNUmE-BlnEx8eDwgL_q-wxhgPx4kD_K", "بودكاست تماس", "Y_7t81Orwp4", "2020-03-24"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLTinW9fIleAQ", "بودكاست أبجورة - الموسم الرابع", "uQ6UellHBhc", "2026-11-07"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOy_gPTR8ZEUUZ1PY8BaBM-h", "بودكاست أبجورة - الموسم الثالث", "2I5ao-IfXuY", "2022-06-10"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOz6dliwii-Hcq-4W_268AYy", "بودكاست أبجورة - الموسم الثاني", "D39T4WulDvE", "2022-08-20"], ["UCrPpkIGpjy4CXC2EsmsCjRw", "PLBoJ0TxfBKOyharlKDDZLM_Alo0zXrPjl", "بودكاست أبجورة - الموسم الأول", "Fqx6g9lpMwo", "2022-07-31"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPmQ8udaH-uCaQL1IC2rhfq", "بودكاست أروقة", "vUJmMc_p5KU", "2025-03-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOQYEV2egy6v10_hIIUjGhV", "بودكاست عوالم", "HGExH84ovZQ", "2026-10-14"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSNLQvq3g1guO92LVLyXxUOM", "بودكاست بترولي", "U7SRtiEeZ5w", "2026-12-06"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOuv_Ob6yzTRacNBH3bAKpf", "بودكاست بكرة", "KMhFan6iTPs", "2026-12-03"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMcuYa508WJvxTbsRZqy3dM", "بودكاست غلاف", "3k33Gvnc5J0", "2026-12-02"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMPK7Ray3zelvGq5dQREqXy", "بودكاست مناقشة", "ngwH0VzXwvc", "2026-11-26"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSPrhhvWuKaobWwelwW7lrlk", "بودكاست مناوب", "ZBIQpLiujfI", "2026-11-25"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSOGR6AbTzkKxZB1bnMjCJi_", "بودكاست شغلة", "1pT3nWaSH7w", "2026-11-22"], ["UC8vdjzu_0QMQlG9qNT5D_AQ", "PLRJcweuRKcSMsTbkcLfLu1539YRB5kUR-", "بودكاست سيرة", "Vcu7let85-I", "2026-10-03"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLJYW45tvNxUA", "من غزة", "ppW2g4_iasM", "2026-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6W6q0Ft_ppsFp45x6ohQ-6A", "بودكاست مع تيسير", "JCdbvPrkfJY", "2026-12-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VEY22s23IuVbkGGYX1TAs3", "بودكاست ديوان أثير", "25cQuLFn4QQ", "2026-11-30"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLONA3159j9rM", "بودكاست كناية", "YcezdMJ_RQM", "2026-11-23"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XtolY2J8eWbSR5yldpTSaH", "بودكاست حكايات افريقية", "vIyNxgVZQZc", "2026-11-16"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLMvjAew4Msmo", "بالتفصيل", "MlGb_xp8d60", "2026-11-09"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Ww5QnvyDJ0AhTgACnlpAy_", "بودكاست بعد البث", "z8nyT60R9xc", "2026-11-02"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U3iRmq5CPpr82lI5ugXUBR", "بودكاست البلاد", "4Q9xwUDKSCk", "2026-10-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UKzQtxaJXYTt3GePsdyHtE", "بودكاست على متمه", "jdXasJEOZ1w", "2026-09-28"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WKN-7KXAh6VWgTomrynptu", "بودكاست مغارب", "GhOrHoW3qjM", "2026-09-22"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Uz1pofCehYFKmYC7J6xceH", "بودكاست وسيط", "a4XcDhk_8PU", "2026-05-25"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XuNnvy0T6fA80asuhD5Q6A", "أصوات الشام", "fdfGrYu4gW4", "2026-03-21"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X5rU5lb3214vujqGXHWHYh", "بودكاست نظر", "OIT1hUNRdPU", "2026-02-27"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VqQzV0nK-MB9awGqnAv5J9", "بودكاست ذوو الشأن", "3Oak48pS1DM", "2026-02-17"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6V5-YI31oXQn3CsC42CS-FU", "بودكاست سكن", "ErhvGxG4HvM", "2026-02-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6U5oC-yKCa4tYu_6qBDH-iY", "بودكاست مشارق", "yqtkaBfMdFY", "2025-11-29"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XMfHaZM7R2zXbSxBqKIHzt", "بودكاست ضيف شعيب", "t78c4PZ0mZw", "2025-09-13"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6X3v5TJDo_AGwzOCe6eogzZ", "بودكاست ملهمات", "iCdqZWtUBh4", "2025-07-26"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6WqsyDDLniguAwALTJL8KEw", "بودكاست النبي القائد", "FKh1PH02XBY", "2025-06-14"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XGyBpzhK0VQYoBk1QYL3xh", "بودكاست قُراء", "bvoGnc0WM9Y", "2024-04-04"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6Xtf-XZiyxx6mzqUAqGZ7e_", "بودكاست أسئلة الحدث", "ZSyIIFv2d80", "2025-03-15"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6UgqkAVqLDvxsOqExOLSg_v", "بودكاست مع تميم", "1Zaxz19PP-I", "2024-12-07"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6VkzJ_y3fjm3fAo2bkdQ249", "بودكاست ما بعد النفط", "AxGV49qDDYU", "2024-10-06"], ["UCMQ18I4n6ccOSNDLfdhrUbQ", "PLq9SlAJOwd6XVsxbCyfJ3IFyAxN1YkOcC", "بودكاست وسط البلد", "ieMvp2mS4bk", "2024-06-25"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsBXMTHi8F9hawUipQvzAx1", "منبت", "JKwnlEPquxs", "2026-11-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zs65q6VSRxE-D1EMpGekO_x", "دُمْ تَكْ", "ktESe7UpVb4", "2026-11-22"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zu0oK7bI9Bx-PN6FweLgedl", "صاد", "PSkD9P5by64", "2025-02-20"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvbMf0DyEMl6t6wUntvPEGZ", "ألف ليلة وليلة", "YB7ioDGel3M", "2025-09-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsA03Xa6XPRTz7ueMvSohcp", "جحا", "cbsfHlLtZEE", "2026-09-13"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsw6ZZTjRnnbrzdeoCfxeH6", "طوّل عمرك", "-e2f5fzE7lo", "2026-06-03"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8ztYbgPy9_0l6YUW8wW2MX6h", "قصص من فلسطين", "DXNK5voSQPU", "2026-03-31"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsymwvM-TutLMFNluhJhoJP", "جرعة تاريخ", "hXcZdfB4TBo", "2026-03-04"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zt7t-9gKtzX7cDCX7cbJbOs", "معلوم", "uQUmNG6n3pU", "2026-02-11"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsDxEf9yU3bWPZQVc_WIQDU", "عيب", "R9si84X9pcA", "2025-10-19"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuptseqf4lH2KgF9qnIH9jL", "جرائم وغموض", "JC2p5eh1UI4", "2025-07-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsf2g6sTDmkeIoXjrNzSxZF", "ماتريوشكا", "J2KqP14eTXM", "2021-01-23"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsmSCKiOz5FgyjeEIR9esTr", "إياب", "qddPQcX99g8", "2025-03-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zsvTwgKaJz7TplrqnKD6ZWr", "مشغول", "nQw1a_fRa1s", "2024-02-28"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuzgy7PRtpNcCn5nq04pXqU", "تيكي تاكا", "yjwXb0wqhjs", "2021-01-21"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zuCA8gA9W1wOZyBhASHpWrq", "المستجد", "MJv_85yBk98", "2021-01-24"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvD_AVuk0FmoDiCKbrzRbNa", "مقصودة", "XdRomSFgag4", "2021-06-10"], ["UC4Q8zyPZlrW6yqH08N6umWQ", "PLjqqgckKY8zvjNaFK6EHr0psBoBn2Trgh", "عمر بن سعيد", "i4dwEI0Emno", "2021-03-04"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLICRzSbMnQ4U", "امريكا بالعربي", "jeUSywNM34w", "2026-10-14"], ["UCv1QTqaLS4nNaeziuwpajfA", "PLhKrJU_9DBveDxTHmTI850V0Hy6qLX-RQ", "بودكاست لعله خير", "3MHU8Zjct4I", "2023-05-19"]];
 let ytMine=store.get('ytMine2',[]),ytHidden=store.get('ytHidden2',[]),ytSel='new',ytVids=[],ytOpen=null;
 const plOk=id=>/^PL[\w-]{8,40}$/.test(id);
+function ytData(t){
+  let m=t.match(/var ytInitialData = (\{.*?\});\s*<\/script>/s);if(m)return JSON.parse(m[1]);
+  m=t.match(/ytInitialData\s*=\s*'(.*?)';/s);
+  if(m)return JSON.parse(m[1].replace(/\\x([0-9a-fA-F]{2})/g,(_,x)=>String.fromCharCode(parseInt(x,16))).replace(/\\(["\\\/])/g,'$1'));
+  m=t.match(/ytInitialData"?\]?\s*=\s*(\{.*?\});/s);if(m)return JSON.parse(m[1]);
+  return null;
+}
+// صور البودكستات: أول حلقة في القائمة (تُحفظ لتجنب تكرار الطلب)
+let plV=store.get('plV',{});
+function plThumbs(root){
+  root.querySelectorAll('img[data-plf]').forEach(async im=>{
+    const pl=im.dataset.plf;im.removeAttribute('data-plf');
+    if(plV[pl]){im.src='https://i.ytimg.com/vi/'+plV[pl]+'/hqdefault.jpg';return}
+    if(!A||saver)return;
+    try{const l=await plFeed(pl);if(l[0]){plV[pl]=l[0].v;store.set('plV',plV);im.src='https://i.ytimg.com/vi/'+l[0].v+'/hqdefault.jpg'}}catch(e){}
+  });
+}
 function ytChNames(){const o=Object.assign({},YT_CH);ytMine.forEach(c=>o[c.id]=c.n);return o}
 function ytPods(){
   const mine=ytMine.flatMap(c=>c.p.map(x=>[c.id,x[0],x[1],x[2]||'','']));
   return YT_P.concat(mine).filter(p=>!ytHidden.includes(p[0])&&plOk(p[1]));
 }
-const plImg=p=>p[3]?`https://i.ytimg.com/vi/${p[3]}/hqdefault.jpg`:`https://i.ytimg.com/pl_c/${p[1]}/studio_square_thumbnail.jpg`;
+const plImg=p=>{const v=p[3]||plV[p[1]];return v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:''};
 async function plFeed(pl){
   const k='yp_'+pl;const c=cacheGet(k,3*36e5);if(c)return c;
   const x=new DOMParser().parseFromString(await getText('https://www.youtube.com/feeds/videos.xml?playlist_id='+pl),'text/xml');
@@ -1597,11 +1614,12 @@ async function loadYT(){
   ytVids=r.flat().filter(Boolean).map(v=>Object.assign({},v,{ch:names[v.pl]||''})).sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,60);
   return ytVids;
 }
-function ytCard(v){return `<div class="yv" data-yv="${esc(v.v)}" data-pl="${esc(v.pl||'')}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch||'')} · ${ago(v.d)}${ytDone[v.v]?' <span class="fin">✓ منتهية</span>':''}</small></div></div>`}
-function plCard(p){return `<div class="pc" data-ypl="${esc(p[1])}"><img loading="lazy" src="${esc(plImg(p))}" alt="" style="object-fit:cover"><b>${esc(p[2])}</b><span>${esc(ytChNames()[p[0]]||p[5]||'')}</span></div>`}
+function ytCard(v){return `<div class="yv" data-yv="${esc(v.v)}" data-pl="${esc(v.pl||'')}"><div class="th2"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.v)}/mqdefault.jpg" alt=""><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div class="in"><b>${esc(v.t)}</b><small>${esc(v.ch||'')} · ${v.len?esc(v.len):ago(v.d)}${ytDone[v.v]?' <span class="fin">✓ منتهية</span>':''}</small></div></div>`}
+function plCard(p){const s=plImg(p);return `<div class="pc" data-ypl="${esc(p[1])}"><img loading="lazy" ${s?`src="${esc(s)}"`:`data-plf="${esc(p[1])}"`} alt="" style="object-fit:cover" onerror="this.style.visibility='hidden'"><b>${esc(p[2])}</b><span>${esc(ytChNames()[p[0]]||p[5]||'')}</span></div>`}
 function bindYT(root){
   root.querySelectorAll('[data-yv]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-yx]'))return;openYT(el.dataset.yv,(el.querySelector('b')||{}).textContent||'',((el.querySelector('small')||{}).textContent||'').split(' · ')[0].replace('✓ منتهية','').trim(),el.dataset.pl||'')});
   root.querySelectorAll('[data-ypl]').forEach(el=>el.onclick=()=>{ytOpen=el.dataset.ypl;if(cur!=='yt')go('yt');else renderYT()});
+  plThumbs(root);
 }
 let lastYT=null;
 function openYT(id,title,ch,pl){
@@ -1626,11 +1644,12 @@ async function renderYT(){
   const pods=ytPods(),names=ytChNames(),chs=[...new Set(pods.map(p=>p[0]))];
   // صفحة بودكست واحد
   if(ytOpen){
-    const p=pods.find(x=>x[1]===ytOpen)||ytRes.find(x=>x[1]===ytOpen)||(ytTmp&&ytTmp[1]===ytOpen?ytTmp:null);
+    const p=pods.find(x=>x[1]===ytOpen)||(ytRes.pods||[]).find(x=>x[1]===ytOpen)||(ytTmp&&ytTmp[1]===ytOpen?ytTmp:null);
     const followed=pods.some(x=>x[1]===ytOpen);
     $('ytCh').innerHTML=`<button class="chip" id="ytBack">→ رجوع</button>`;$('ytBack').onclick=()=>{ytOpen=null;renderYT()};
-    $('ytList').innerHTML=`<div class="pd-top" style="margin-bottom:14px"><img src="${esc(p?plImg(p):'')}" alt=""><div><h1>${esc(p?p[2]:'')}</h1><p>${esc(p?names[p[0]]||p[5]||'':'')} · يوتيوب</p>${p&&!followed&&/^UC/.test(p[0])?'<button class="btn pri" id="ytFol" style="margin-top:8px;min-height:34px;padding:6px 14px">+ أضف لبودكستاتي</button>':''}</div></div>`+loading;
+    $('ytList').innerHTML=`<div class="pd-top" style="margin-bottom:14px"><img ${p&&plImg(p)?`src="${esc(plImg(p))}"`:`data-plf="${esc(ytOpen)}"`} alt="" onerror="this.style.visibility='hidden'"><div><h1>${esc(p?p[2]:'')}</h1><p>${esc(p?names[p[0]]||p[5]||'':'')} · يوتيوب</p>${p&&!followed&&/^UC/.test(p[0])?'<button class="btn pri" id="ytFol" style="margin-top:8px;min-height:34px;padding:6px 14px">+ أضف لبودكستاتي</button>':''}</div></div>`+loading;
     if($('ytFol'))$('ytFol').onclick=()=>ytFollow(p);
+    plThumbs($('ytList'));
     let l=[];try{l=await plFeed(ytOpen)}catch(e){}
     if(!ytOpen)return;
     $('ytList').querySelector('.loading')?.remove();
@@ -1648,7 +1667,10 @@ async function renderYT(){
     let r=null;try{r=await ytSearch(q)}catch(e){}
     if(ytSel!=='search'||ytQ!==q)return;
     if(r)ytRes=r;
-    $('ytList').innerHTML=r===null?'<div class="empty">تعذر الاتصال بيوتيوب، حاول مجدداً</div>':r.length?`<div class="note" style="margin:0 0 12px">بودكستات من يوتيوب عن "${esc(q)}". افتح أي بودكست لسماع حلقاته، أو أضفه لقائمتك.</div><div class="grid">${r.map(plCard).join('')}</div>`:`<div class="empty">لم أجد بودكست على يوتيوب عن "${esc(q)}". جرّب كلمة أخرى.</div>`;
+    $('ytList').innerHTML=r===null?'<div class="empty">تعذر الاتصال بيوتيوب، حاول مجدداً</div>':(r.pods.length||r.eps.length)?
+      (r.pods.length?`<h2>بودكستات</h2><div class="grid">${r.pods.map(plCard).join('')}</div>`:'')+
+      (r.eps.length?`<h2>حلقات بودكست عن "${esc(q)}"</h2>`+r.eps.map(v=>ytCard(Object.assign({},v,{d:''}))).join(''):''):
+      `<div class="empty">لم أجد بودكست على يوتيوب عن "${esc(q)}". جرّب كلمة أخرى.</div>`;
     bindYT($('ytList'));return;
   }
   if(ytSel==='live'){
@@ -1675,9 +1697,9 @@ async function liveNow(force){
   if(!A)return null;
   try{
     const t=await getText('https://www.youtube.com/results?search_query='+encodeURIComponent('بودكاست')+'&sp=EgJAAQ%253D%253D&hl=ar');
-    const m=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);if(!m)return null;
+    const D=ytData(t);if(!D)return null;
     const out=[];
-    JSON.stringify(JSON.parse(m[1]),(k,v)=>{
+    JSON.stringify(D,(k,v)=>{
       if(k==='videoRenderer'&&v&&/^[\w-]{11}$/.test(v.videoId||'')){
         const live=/LIVE/.test(JSON.stringify(v.badges||[])+JSON.stringify(v.thumbnailOverlays||[]));
         const title=(v.title?.runs||[]).map(r=>r.text).join('').slice(0,150);
@@ -1693,26 +1715,44 @@ $('ytLinkF').onsubmit=e=>{e.preventDefault();const s=$('ytLink').value.trim();if
   if(/^https?:|youtu/i.test(s)){toast('الرابط غير صحيح');return}
   $('ytLink').blur();ytQ=s;ytOpen=null;ytSel='search';renderYT()};
 /* بحث داخل يوتيوب: قوائم البودكست الرسمية فقط (نوع Podcast)، لا الفيديوهات العادية */
-let ytQ='',ytRes=[];
-function ytParsePods(t){
-  const m=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);if(!m)return [];
-  const out=[];
-  JSON.stringify(JSON.parse(m[1]),(k,v)=>{
-    if(k==='lockupViewModel'&&v&&v.contentType==='LOCKUP_CONTENT_TYPE_PODCAST'&&plOk(v.contentId||'')){
-      const md=v.metadata&&v.metadata.lockupMetadataViewModel,js=JSON.stringify(v);
-      const ch=(js.match(/"browseId":"(UC[\w-]{22})"/)||[])[1]||'';
-      const chn=String((JSON.stringify(md&&md.metadata||{}).match(/"content":"([^"]{1,60})"/)||[])[1]||'').replace(/\\[tnr]/g,' ').trim();
-      const vid=(js.match(/\/vi\/([\w-]{11})\//)||[])[1]||'';
-      if(!out.some(x=>x[1]===v.contentId))out.push([ch||'ys',v.contentId,String(md&&md.title&&md.title.content||'بودكست').slice(0,90),vid,'',chn]);
-    }return v});
-  return out;
+let ytQ='',ytRes={pods:[],eps:[]};
+const POD_RE=/بودكاست|بودكست|podcast|بود كاست/i;
+const durS=s=>String(s||'').split(':').reduce((a,x)=>a*60+(+x||0),0);
+function ytParse(t){
+  const D=ytData(t);const pods=[],eps=[];if(!D)return {pods,eps};
+  JSON.stringify(D,(k,v)=>{
+    if(k==='lockupViewModel'&&v&&plOk(v.contentId||'')){
+      const md=v.metadata&&v.metadata.lockupMetadataViewModel,title=String(md&&md.title&&md.title.content||'');
+      // قوائم البودكست الرسمية، أو قائمة اسمها يدل على بودكست
+      if((v.contentType==='LOCKUP_CONTENT_TYPE_PODCAST'||(v.contentType==='LOCKUP_CONTENT_TYPE_PLAYLIST'&&POD_RE.test(title)))&&!/shorts|مقاطع قصيرة|ريلز/i.test(title)){
+        const js=JSON.stringify(v);
+        const ch=(js.match(/"browseId":"(UC[\w-]{22})"/)||[])[1]||'';
+        const chn=String((JSON.stringify(md&&md.metadata||{}).match(/"content":"([^"]{1,60})"/)||[])[1]||'').replace(/\\[tnr]/g,' ').trim();
+        const vid=(js.match(/\/vi\/([\w-]{11})\//)||[])[1]||'';
+        if(!pods.some(x=>x[1]===v.contentId))pods.push([ch||'ys',v.contentId,(title||'بودكست').slice(0,90),vid,'',chn]);
+      }
+    }
+    if(k==='videoRenderer'&&v&&/^[\w-]{11}$/.test(v.videoId||'')){
+      const title=(v.title&&v.title.runs||[]).map(r=>r.text).join('').slice(0,160);
+      const ch=String(v.ownerText&&v.ownerText.runs&&v.ownerText.runs[0]&&v.ownerText.runs[0].text||'').slice(0,60);
+      const d=durS(v.lengthText&&v.lengthText.simpleText);
+      // حلقات بودكست فقط: طويلة (20 دقيقة فأكثر) واسمها أو قناتها تدل على بودكست/حوار، أو طويلة جداً
+      if(d>=1200&&(POD_RE.test(title+' '+ch)||/حوار|لقاء|مقابلة|ديوان|جلسة|مع /.test(title)||d>=2700)&&!eps.some(x=>x.v===v.videoId))
+        eps.push({v:v.videoId,t:title,ch,d:'',len:v.lengthText.simpleText});
+    }
+    return v});
+  return {pods,eps};
 }
 async function ytSearch(q){
-  const k='ys_'+normAr(q);const c=cacheGet(k,6*36e5);if(c)return c;
-  const has=/بودكاست|بودكست|podcast/i.test(q),url=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s)+'&sp=EgIQAw%253D%253D&hl=ar';
-  let r=ytParsePods(await getText(url(has?q:q+' بودكاست')));
-  if(r.length<6&&!has)try{ytParsePods(await getText(url(q+' podcast'))).forEach(x=>{if(!r.some(y=>y[1]===x[1]))r.push(x)})}catch(e){}
-  r=r.slice(0,30);cacheSet(k,r);return r;
+  const k='ys2_'+normAr(q);const c=cacheGet(k,6*36e5);if(c)return c;
+  const has=POD_RE.test(q),qq=has?q:q+' بودكاست';
+  const url=(s,sp)=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s)+(sp?'&sp='+sp:'')+'&hl=ar&gl=SA';
+  const [a,b]=await Promise.all([getText(url(qq,'EgIQAw%253D%253D')).catch(()=>''),getText(url(qq)).catch(()=>'')]);
+  if(!a&&!b)throw new Error('net');
+  const A1=ytParse(a),B1=ytParse(b);
+  const pods=A1.pods.concat(B1.pods.filter(x=>!A1.pods.some(y=>y[1]===x[1]))).slice(0,24);
+  const eps=B1.eps.concat(A1.eps.filter(x=>!B1.eps.some(y=>y.v===x.v))).slice(0,20);
+  const r={pods,eps};cacheSet(k,r);return r;
 }
 function ytFollow(p){
   if(!/^UC/.test(p[0])){toast('تعذر معرفة القناة');return}
@@ -1739,9 +1779,8 @@ async function ytResolve(){
     const t=await getText('https://www.youtube.com/'+path+'/podcasts');
     const id=(t.match(/"externalId":"(UC[\w-]{22})"/)||[])[1];
     const name=plain((t.match(/<meta property="og:title" content="([^"]{1,120})"/)||[])[1]||'قناة').slice(0,40);
-    const mm=t.match(/var ytInitialData = (\{.*?\});<\/script>/s);
-    if(!id||!mm){msg.textContent='لم أجد القناة، تأكد من الرابط';return}
-    const d=JSON.parse(mm[1]);
+    const d=ytData(t);
+    if(!id||!d){msg.textContent='لم أجد القناة، تأكد من الرابط';return}
     const sel=(d.contents?.twoColumnBrowseResultsRenderer?.tabs||[]).map(x=>x.tabRenderer).filter(Boolean).find(x=>x.selected);
     const items=[];
     if(/\/podcasts$/.test(sel?.endpoint?.commandMetadata?.webCommandMetadata?.url||''))
