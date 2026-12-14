@@ -1270,6 +1270,8 @@ window.__dl=function(id,pct,state,path,size,pub){
 const canSend=()=>!!(A&&A.shareFile);
 function sendEp(e,pod){if(canSend())A.shareFile(String(e.id),e.t+(pod&&pod.n?' - '+pod.n:''))}
 window.__toast=m=>toast(m);
+// أي خطأ برمجي يظهر برسالة قصيرة (مرة واحدة) حتى يمكن الإبلاغ عنه
+let errShown=0;addEventListener('error',e=>{if(errShown++||!e.message)return;toast('خطأ: '+String(e.message).slice(0,80))});
 function dlCur(){if(!now||now.live)return;if(dls[now.ep.id]&&canSend()){sendEp(now.ep,now.pod);return}dlEp(now.ep,now.pod)}
 function syncDlBtn(){if(!now||now.live)return;const id=now.ep.id;$('fDl').textContent=dls[id]?(canSend()?'↗ أرسلها':'✓ محمّلة'):dlProg[id]!=null?'■ '+dlProg[id]+'%':'⬇ تنزيل'}
 function verifyDls(){
@@ -1866,7 +1868,7 @@ function itemRow(it,mode,fid){
   if(it.type==='pod')return '';
   const p=prog[it.ep.id]||{};const pc=p.d?Math.min(100,p.t/p.d*100):0;
   const k=esc(JSON.stringify({m:mode,f:fid||'',id:it.ep.id}));
-  return `<div class="ep"><img class="hth" data-ig="${k}" src="${img(it.ep.img||it.pod.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b data-ip="${k}">${esc(it.ep.t)}</b><small><span class="lnk" data-ig="${k}">${esc(it.pod.n)}</span>${p.done?' <span class="fin">✓ منتهية</span>':''}</small>${pc&&!p.done?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</div><button class="dbtn" data-ix="${k}" aria-label="إزالة">✕</button><button class="pbtn" data-ip="${k}">${IC.play}</button></div>`;
+  return `<div class="ep"><img class="hth" data-ig="${k}" src="${img(it.ep.img||it.pod.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b data-ip="${k}">${esc(it.ep.t)}</b><small><span class="lnk" data-ig="${k}">${esc(it.pod.n)}</span>${(()=>{const ms=it.ep.ms||(p.d?p.d*1000:0);if(!ms)return '';return ' · '+dur(ms)+(pc&&!p.done&&p.d?' · متبقي '+dur((p.d-p.t)*1000):'')})()}${p.done?' <span class="fin">✓ منتهية</span>':''}</small>${pc&&!p.done?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</div><button class="dbtn" data-ix="${k}" aria-label="إزالة">✕</button><button class="pbtn" data-ip="${k}">${IC.play}</button></div>`;
 }
 function findItem(k){
   const o=JSON.parse(k);
