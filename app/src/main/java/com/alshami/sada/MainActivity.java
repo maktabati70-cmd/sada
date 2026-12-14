@@ -457,6 +457,25 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** إرسال ملف حلقة منزّلة (واتساب وغيره) */
+        @JavascriptInterface
+        public void shareFile(String id, String title) {
+            if (!trusted() || id == null) return;
+            File f = Downloader.find(Downloader.dlDir(MainActivity.this), Downloader.cleanId(id));
+            if (f == null) { js("__toast('الملف غير موجود، نزّل الحلقة من جديد')"); return; }
+            String ext = f.getName().contains(".") ? f.getName().substring(f.getName().lastIndexOf('.')) : ".mp3";
+            String n = (title == null ? "حلقة" : title).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
+            if (n.length() > 80) n = n.substring(0, 80);
+            ClipProvider.epName = (n.isEmpty() ? "حلقة" : n) + ext;
+            Uri u = Uri.parse("content://" + ClipProvider.AUTH + "/ep/" + f.getName());
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType(getContentResolver().getType(u)).putExtra(Intent.EXTRA_STREAM, u)
+                        .putExtra(Intent.EXTRA_TEXT, (title == null ? "" : title) + "\nعبر تطبيق صدى").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(android.content.ClipData.newRawUri("", u));
+                try { startActivity(Intent.createChooser(i, "أرسل الحلقة")); } catch (Exception ignored) {}
+            });
+        }
+
         @JavascriptInterface
         public void open(String url) {
             if (!trusted()) return;
