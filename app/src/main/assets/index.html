@@ -839,14 +839,14 @@ async function pickCat(i){
 let catEps=[];
 // المفضلة: ثابتة أول شريط الأقسام، تعرض الجديد من بودكستاتك المفضلة ثم البودكستات والإذاعات والحلقات المحفوظة
 async function favPage(){
-  const pods=Object.values(favs).filter(Boolean),eps=Object.values(favEps).sort((a,b)=>b.at-a.at),sts=Object.values(sfavs);
-  if(!pods.length&&!eps.length&&!sts.length){$('catPage').innerHTML='<div class="empty" style="margin-top:20px">لا توجد مفضلات بعد. اضغط ♥ على أي بودكست أو حلقة أو إذاعة لتظهر هنا.</div>';return}
-  $('catPage').innerHTML=(pods.length?`<h2>الجديد من مفضلاتك</h2><div id="cNew"><div class="skel"><i></i><i></i></div></div><h2>بودكستاتي المفضلة</h2><div class="grid">${pods.map(card).join('')}</div>`:'')+
-    (sts.length?`<h2>إذاعاتي المفضلة</h2><div id="fvSt">${sts.map(stRow).join('')}</div>`:'')+
-    (eps.length?`<h2>حلقات محفوظة</h2><div id="fvEp"></div>`:'');
-  if(sts.length)bindStations($('fvSt'));
-  if(eps.length){$('fvEp').innerHTML=eps.slice(0,20).map((x,k)=>nwCard(x,'fe'+k)).join('');$('fvEp').classList.add('row');
-    $('fvEp').querySelectorAll('[data-li]').forEach(el=>el.onclick=()=>{const x=eps[+el.dataset.li.slice(2)];play(x.ep,x.pod)})}
+  const pods=Object.values(favs).filter(Boolean),eps=Object.values(favEps).sort((a,b)=>b.at-a.at),ids=new Set(allStations().map(s=>s.id)),sts=Object.values(sfavs).filter(s=>ids.has(s.id)),fy=Object.values(ytFavs).sort((a,b)=>b.at-a.at);
+  const P=$('catPage');
+  if(!pods.length&&!eps.length&&!sts.length&&!fy.length){P.innerHTML='<div class="empty" style="margin-top:20px">لا توجد مفضلات بعد. اضغط ♥ على أي بودكست أو حلقة أو إذاعة لتظهر هنا.</div>';return}
+  P.innerHTML=(eps.length?`<h2>حلقاتي المفضلة <span class="sub">${eps.length}</span></h2>`+eps.map(o=>itemRow({type:'ep',ep:o.ep,pod:o.pod},'favep')).join(''):'')+
+    (fy.length?`<h2>حلقات يوتيوب المفضلة <span class="sub">${fy.length}</span></h2>`+fy.map(it=>ytRow(it,'fav:'+it.v)).join(''):'')+
+    (sts.length?`<h2>إذاعاتي المفضلة</h2>${sts.map(stRow).join('')}`:'')+
+    (pods.length?`<h2>بودكستاتي المفضلة</h2><div class="grid">${pods.map(card).join('')}</div><h2>الجديد من مفضلاتك</h2><div id="cNew"><div class="skel"><i></i><i></i></div></div>`:'');
+  bindItems(P);bindStations(P);bindYT(P);bindYx(P);
   if(!pods.length)return;
   const res=await pool(pods.slice(0,12),4,async p=>{
     const k='l_'+p.id;let cc=cacheGet(k,2*36e5);
@@ -1197,10 +1197,17 @@ function renderStats(B){
     <div class="scard"><small>آخر استماع</small><b style="font-size:16px">${stats.last?ago(stats.last):'لا يوجد'}</b><span>${esc((stats.lastT||'').slice(0,40))}</span></div>
   </div>
   <div class="card"><b>آخر 7 أيام</b><div class="sbars">${wk.map(x=>`<div><em>${x.s>=60?Math.round(x.s/60):''}</em><i style="height:${Math.max(3,x.s/mx*100)}%" class="${dayKey(x.d)===dayKey()?'on':''}"></i><small>${DN[x.d.getDay()]}</small></div>`).join('')}</div><p style="margin-top:6px">الأرقام فوق الأعمدة بالدقائق.</p></div>
-  ${pods.length?`<h2>البودكستات التي استمعت لها</h2>`+pods.slice(0,30).map(([n,x])=>`<div class="ep srow" ${x.id?`data-so="${esc(x.id)}"`:''}><img class="hth" src="${img(x.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b>${esc(n)}</b><small>${x.n?x.n+' حلقة · ':''}${x.at?ago(x.at):''}</small><div class="bar"><i style="width:${tot?pods[0][1].s?x.s/pods[0][1].s*100:0:0}%"></i></div></div><small class="tm">${hm(x.s)}</small></div>`).join(''):'<div class="empty">ابدأ الاستماع وستظهر إحصائياتك هنا.</div>'}
+  ${pods.length?`<h2>البودكستات التي استمعت لها</h2>`+pods.slice(0,30).map(([n,x])=>`<div class="ep srow" data-so="${esc(n)}"><img class="hth" src="${img(x.img)}" alt="" onerror="this.style.visibility='hidden'"><div class="ep-i"><b>${esc(n)}</b><small>${x.n?x.n+' حلقة · ':''}${x.at?ago(x.at):''}</small><div class="bar"><i style="width:${tot?pods[0][1].s?x.s/pods[0][1].s*100:0:0}%"></i></div></div><small class="tm">${hm(x.s)}</small></div>`).join(''):'<div class="empty">ابدأ الاستماع وستظهر إحصائياتك هنا.</div>'}
   <p style="color:var(--tx2);font-size:12.5px;margin:14px 0 4px">تُحسب منذ ${date(stats.since)} على هذا الجهاز. حلقات يوتيوب لا تُحسب لأنها تعمل في مشغّل يوتيوب.</p>
   <button class="btn" id="stR" style="margin-top:6px">تصفير الإحصائيات</button>`;
-  B.querySelectorAll('[data-so]').forEach(el=>el.onclick=()=>openPod(el.dataset.so));
+  // الضغط يشغّل آخر حلقة سمعتها من هذا البودكست (من حيث توقفت)، أو الإذاعة نفسها
+  B.querySelectorAll('[data-so]').forEach(el=>el.onclick=()=>{
+    const n=el.dataset.so;
+    if(n.startsWith('📻 ')){const s=allStations().find(s=>s.name===n.slice(3));if(s){playStation(s);return}}
+    const h=hist.find(x=>!x.live&&(x.pod.n||'؟')===n);
+    if(h){play(h.ep,h.pod);return}
+    const P=stats.pods[n];if(P&&P.id)openPod(P.id);else toast('لم أجد الحلقة في السجل');
+  });
   $('stR').onclick=()=>confirmBox('تصفير كل الإحصائيات؟','تصفير',()=>{stats={since:Date.now(),days:{},pods:{},eps:{},last:0,total:0};store.set('stats',stats);renderLib()});
 }
 function renderLib(){
@@ -1272,8 +1279,8 @@ function sendEp(e,pod){if(canSend())A.shareFile(String(e.id),e.t+(pod&&pod.n?' -
 window.__toast=m=>toast(m);
 // أي خطأ برمجي يظهر برسالة قصيرة (مرة واحدة) حتى يمكن الإبلاغ عنه
 let errShown=0;addEventListener('error',e=>{if(errShown++||!e.message)return;toast('خطأ: '+String(e.message).slice(0,80))});
-function dlCur(){if(!now||now.live)return;if(dls[now.ep.id]&&canSend()){sendEp(now.ep,now.pod);return}dlEp(now.ep,now.pod)}
-function syncDlBtn(){if(!now||now.live)return;const id=now.ep.id;$('fDl').textContent=dls[id]?(canSend()?'↗ أرسلها':'✓ محمّلة'):dlProg[id]!=null?'■ '+dlProg[id]+'%':'⬇ تنزيل'}
+function dlCur(){if(!now||now.live)return;if(dls[now.ep.id]){if(canSend())sendEp(now.ep,now.pod);else toast('ثبّت آخر نسخة APK لمشاركة الملف الصوتي');return}dlEp(now.ep,now.pod)}
+function syncDlBtn(){if(!now||now.live)return;const id=now.ep.id;$('fDl').textContent=dls[id]?'✓ شاركها':dlProg[id]!=null?'■ '+dlProg[id]+'%':'⬇ تنزيل'}
 function verifyDls(){
   if(!A)return;
   try{const ok=new Set(JSON.parse(A.files()));let ch=false;for(const id in dls){if(!ok.has(sid(id))){delete dls[id];ch=true}}
@@ -1880,7 +1887,7 @@ function bindItems(root){
   root.querySelectorAll('[data-ig]').forEach(el=>el.onclick=e=>{e.stopPropagation();const r=findItem(el.dataset.ig);if(r&&r.it.pod.id){remember([r.it.pod]);openPod(r.it.pod.id)}});
   root.querySelectorAll('[data-ix]').forEach(el=>el.onclick=()=>{const r=findItem(el.dataset.ix);if(!r)return;
     if(r.o.m==='favep'){delete favEps[r.o.id];store.set('favEps',favEps)}else{r.f.items=r.f.items.filter(x=>x!==r.it);store.set('folders',folders)}
-    syncFavBtn();renderLib()});
+    syncFavBtn();renderLib();if(catIdx===-2)favPage()});
 }
 let openFolder=null;
 function renderFolders(B){
