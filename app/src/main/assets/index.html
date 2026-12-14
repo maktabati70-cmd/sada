@@ -334,7 +334,7 @@ img{transition:opacity .3s}
 
 <main>
   <section class="view on" id="v-home">
-    <form class="hsearch" onsubmit="event.preventDefault();homeSearch()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" enterkeyhint="search" placeholder="ابحث عن بودكست أو إذاعة قرآن..." autocomplete="off"></form>
+    <form class="hsearch" onsubmit="event.preventDefault();homeSearch()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" enterkeyhint="search" placeholder="ابحث عن بودكست أو حلقة..." autocomplete="off"></form>
     <div id="cont"></div>
     <h2>الأقسام</h2>
     <div class="chips" id="cats"></div>
@@ -958,7 +958,7 @@ function liveSearch(){
     const q=$('q').value.trim();if(q.length<2){$('sRes').innerHTML='';renderHint();return}
     $('sHint').innerHTML='';
     const nq=normAr(q),qt=tokens(q);
-    const st=matchStations(q,5);
+    const st=[];// البحث العام لا يشمل إذاعات القرآن (لها بحثها في قسم الإذاعات)
     const known=[...new Map(Object.values(podIndex).concat(Object.values(favs)).map(p=>[p.id,p])).values()].map(p=>[score(p.n,p.a,qt,nq),p]).filter(x=>x[0]>=18).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1]);
     let h='';
     if(st.length)h+=`<h2>إذاعات القرآن <span class="live">مباشر</span></h2>${st.map(stRow).join('')}`;
@@ -973,11 +973,11 @@ async function doSearch(){
   recent=[q,...recent.filter(x=>x!==q)].slice(0,8);store.set('recent',recent);
   $('sHint').innerHTML='';
   const nq=normAr(q),qt=tokens(q);
-  // إذاعات القرآن محلية: تظهر فوراً حتى لو كان الإنترنت بطيئاً أو مصادر البودكست لا تستجيب
-  const st=matchStations(q,8);
+  // البحث العام لا يشمل إذاعات القرآن (طلب المستخدم): لها بحثها الخاص في قسم الإذاعات
+  const st=[];
   const stH=st.length?`<h2>إذاعات القرآن <span class="live">مباشر</span></h2>${st.map(stRow).join('')}${st.length>=8?'<button class="btn" id="moreSt" style="margin-bottom:6px">كل إذاعات القرآن ←</button>':''}`:'';
   const bindSt=()=>{bindStations($('sRes'));if($('moreSt'))$('moreSt').onclick=()=>{go('radio');$('rq').value='';rsec='quran';rcat='all';renderStations()}};
-  $('sRes').innerHTML=stH+loading;bindSt();
+  $('sRes').innerHTML=loading;
   // توسيع البحث: الكلمة نفسها، بدون "بودكاست"، ومرادفات المواضيع
   const vars=new Set([q]);
   const core=q.replace(/بودكاست|بودكست|podcast/gi,'').trim();if(core&&core!==q)vars.add(core);
@@ -1002,7 +1002,7 @@ async function doSearch(){
   if(rp.length)h+=`<h2>إذاعات البودكست <span class="sub">${rp.length}</span></h2><div class="grid">${rp.map(card).join('')}</div>`;
   Object.keys(LANGS).filter(k=>byLang[k]).forEach(k=>{h+=`<h2>${k==='other'?'بودكست بلغات أخرى':'بودكست ب'+LANGS[k]} <span class="sub">${byLang[k].length}</span></h2><div class="row">${byLang[k].slice(0,20).map(card).join('')}</div>`});
   if(!h)h=`<div class="empty">لا نتائج لـ "${esc(q)}". جرّب كلمة أقصر أو موضوعاً أعم.</div>`;
-  else if(h===stH)h+=`<div class="empty" style="padding:14px">لم تصل نتائج البودكست، تحقق من الاتصال ثم أعد البحث.</div>`;
+
   $('sRes').innerHTML=h;bindSt();
   $('sRes').querySelectorAll('[data-fe]').forEach(el=>el.onclick=()=>{const x=foundEps[+el.dataset.fe];remember([x.pod]);play(x.ep,x.pod)});
 }
