@@ -91,6 +91,36 @@ public class MainActivity extends Activity {
     /* ===== أوامر تأتي من الإشعارات والويدجت ===== */
     final java.util.List<String> pendingJs = new java.util.ArrayList<>();
 
+    /* ===== النسخة الاحتياطية: حفظ/فتح ملف عبر منتقي ملفات النظام (لا يحتاج صلاحيات) ===== */
+    static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    String backupJson;
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_SAVE && req != REQ_OPEN) return;
+        Uri u = data == null ? null : data.getData();
+        if (res != RESULT_OK || u == null) { js("window.__bk&&__bk('cancel','')"); backupJson = null; return; }
+        if (req == REQ_SAVE) {
+            final String j = backupJson; backupJson = null;
+            pool.execute(() -> {
+                try (java.io.OutputStream os = getContentResolver().openOutputStream(u, "wt")) {
+                    os.write(j.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    js("window.__bk&&__bk('saved','')");
+                } catch (Exception e) { js("window.__bk&&__bk('error','')"); }
+            });
+        } else {
+            pool.execute(() -> {
+                try (java.io.InputStream in = getContentResolver().openInputStream(u)) {
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] b = new byte[16384]; int n;
+                    while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 8 * 1024 * 1024) throw new java.io.IOException("big"); }
+                    js("window.__bk&&__bk('data'," + JSONObject.quote(bo.toString("UTF-8")) + ")");
+                } catch (Exception e) { js("window.__bk&&__bk('error','')"); }
+            });
+        }
+    }
+
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
@@ -454,6 +484,29 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
                 try { startActivity(Intent.createChooser(i, "مشاركة")); } catch (Exception ignored) {}
+            });
+        }
+
+        /** حفظ نسخة احتياطية: يفتح منتقي الملفات ليختار المستخدم المكان (التنزيلات، Drive...) */
+        @JavascriptInterface
+        public void backupSave(String json, String name) {
+            if (!trusted() || json == null || json.length() > 8 * 1024 * 1024) return;
+            backupJson = json;
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, name == null ? "sada-backup.json" : name.replaceAll("[^\\w.-]", "_"));
+                try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { js("window.__bk&&__bk('error','')"); }
+            });
+        }
+
+        /** استعادة نسخة احتياطية: يختار المستخدم الملف */
+        @JavascriptInterface
+        public void backupOpen() {
+            if (!trusted()) return;
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+                try { startActivityForResult(i, REQ_OPEN); } catch (Exception e) { js("window.__bk&&__bk('error','')"); }
             });
         }
 

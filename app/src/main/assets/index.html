@@ -401,6 +401,12 @@ img{transition:opacity .3s}
       <div class="chips" id="intOpt" style="flex-wrap:wrap"></div>
     </div>
     <div class="card">
+      <b>النسخة الاحتياطية</b>
+      <p style="margin:6px 0 10px">كل بياناتك محفوظة داخل هذا الهاتف فقط. احفظ نسخة في ملف (في التنزيلات أو Google Drive) واسترجعها على هاتف جديد أو بعد إعادة التثبيت: المفضلة، القوائم، السجل، مواضع التوقف، الإحصائيات، الإعدادات والنمط.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="backupSave()">💾 حفظ نسخة</button><button class="btn" onclick="backupOpen()">📂 استعادة نسخة</button></div>
+      <p id="bkInfo" style="margin-top:8px;font-size:12.5px"></p>
+    </div>
+    <div class="card">
       <b>البودكستات المفضلة في الخلفية</b>
       <p style="margin:6px 0 10px">كل 6 ساعات تقريباً، حتى والتطبيق مغلق: إشعار عند نزول حلقة جديدة، وتنزيل أحدث حلقة تلقائياً عندما تكون على واي فاي فقط (حتى 3 في كل مرة).</p>
       <div class="chips" id="bgOpt" style="flex-wrap:wrap"></div>
@@ -722,7 +728,7 @@ function go(v){
   if(v==='radio')renderStations();
   if(v==='search'&&!$('q').value)renderHint();
   if(v==='yt'){renderYT()}
-  if(v==='about'){renderBg();renderSaver();renderCatCfg();renderCacheOpt();renderThemes();renderInterests();if(!$('updBtn').disabled)updIdle()}
+  if(v==='about'){bkInfo();renderBg();renderSaver();renderCatCfg();renderCacheOpt();renderThemes();renderInterests();if(!$('updBtn').disabled)updIdle()}
   window.scrollTo(0,0);
 }
 
@@ -1027,11 +1033,40 @@ async function openPod(id){
 function renderPod(){
   const p=curPod,f=!!favs[p.id];
   $('v-pod').innerHTML=backBtn+`<div class="pd-top"><img src="${img(p.img)}" alt=""><div><h1>${esc(p.n)}</h1><p>${esc(p.a)}${p.g?' · '+esc(p.g):''}</p>
-  <div class="pact"><button class="btn ${f?'':'pri'}" id="favBtn" style="${f?'color:var(--live)':''}">${f?IC.heart+' في المفضلة':IC.heartO+' أضف للمفضلة'}</button><button class="ib" id="podAdd" aria-label="إضافة إلى قائمة">${IC.plus}</button><button class="ib" id="podShare" aria-label="مشاركة">${IC.share}</button></div></div></div>
+  <div class="pact"><button class="btn ${f?'':'pri'}" id="favBtn" style="${f?'color:var(--live)':''}">${f?IC.heart+' في المفضلة':IC.heartO+' أضف للمفضلة'}</button><button class="ib" id="podAdd" aria-label="إضافة إلى قائمة">${IC.plus}</button><button class="ib" id="podShare" aria-label="مشاركة">${IC.share}</button></div><button class="btn" id="simBtn" style="margin-top:8px;min-height:34px;padding:6px 14px">✨ بودكستات مثل هذا</button></div></div>
+  <div id="simBox"></div>
   <h2>الحلقات <span class="sub">${curEps.length}</span></h2>
   <div id="eps">${curEps.length?curEps.map((e,i)=>epRow(e,i)).join(''):'<div class="note">هذا البودكست متوقف أو أن روابط حلقاته لم تعد تعمل لدى المصدر. Apple يبقي اسمه في الدليل حتى بعد توقفه.</div>'}</div>`;
   if(!curEps.length)markBadPod(p.id,2);
-  $('podBack').onclick=()=>go(prev);$('favBtn').onclick=toggleFav;$('podAdd').onclick=()=>folderSheet({type:'pod',pod:podMin(curPod)});$('podShare').onclick=()=>shareText(curPod.n+(curPod.a?' - '+curPod.a:'')+(curPod.f?'\n'+curPod.f:''));bindEps();
+  $('podBack').onclick=()=>go(prev);$('favBtn').onclick=toggleFav;$('podAdd').onclick=()=>folderSheet({type:'pod',pod:podMin(curPod)});$('podShare').onclick=()=>shareText(curPod.n+(curPod.a?' - '+curPod.a:'')+(curPod.f?'\n'+curPod.f:''));$('simBtn').onclick=showSimilar;bindEps();
+}
+/* ================= بودكستات مشابهة ================= */
+// من نوع البودكست (تصنيف Apple) وكلمات اسمه ومقدّمه، مع ترتيب حسب التشابه
+const G2Q=[[/history|تاريخ/i,['تاريخ','حكايات التاريخ']],[/relig|islam|spiritual|دين|إسلام/i,['دروس إسلامية','السيرة النبوية']],[/business|invest|entrepre|أعمال|اقتصاد|مال/i,['ريادة أعمال','اقتصاد']],
+  [/health|fitness|medic|صحة|طب/i,['صحة','طب']],[/self|improve|psych|تطوير|نفس/i,['تطوير الذات','علم النفس']],[/science|technolog|علوم|تقنية/i,['علوم','تقنية']],
+  [/fiction|drama|story|قصص|روايات/i,['قصص','روايات مسموعة']],[/book|literat|arts|poetry|أدب|شعر|كتب/i,['أدب عربي','كتب صوتية']],[/news|politic|government|أخبار|سياس/i,['سياسة','أخبار']],
+  [/society|culture|interview|مجتمع|ثقافة|حوار/i,['بودكست حوار','ثقافة']],[/kids|family|education|تعليم|أطفال|تربية/i,['تربية','تعليم']],[/sport|رياض/i,['رياضة']],[/comedy|كوميد/i,['كوميديا']]];
+async function similarPods(p){
+  const k='sim_'+p.id;const c=cacheGet(k,864e5);if(c)return c;
+  const mine=tokens(p.n).filter(w=>w.length>2&&!STOP.has(w));
+  const g=(G2Q.find(([re])=>re.test(p.g||''))||[0,[]])[1];
+  const terms=[...new Set([...g.slice(0,2),mine.slice(0,2).join(' ')].filter(Boolean))].slice(0,3);
+  const found=(await pool(terms,3,t=>searchPods(t,25,true).catch(()=>[]))).flat().filter(Boolean)
+    .concat(Object.values(podIndex).filter(x=>x.g&&x.g===p.g));
+  const seen=new Map(),self=norm(p.n);
+  found.forEach(x=>{if(!x||String(x.id)===String(p.id)||norm(x.n)===self||!podOk(x)||!isAr(x))return;const kk=norm(x.n)||x.id;if(!seen.has(kk))seen.set(kk,x)});
+  const r=[...seen.values()].map(x=>{const t=tokens(x.n+' '+(x.a||''));
+    let s=(p.g&&x.g===p.g?30:0)+(p.a&&x.a&&norm(x.a)===norm(p.a)?25:0)+mine.filter(w=>t.includes(w)).length*12+Math.min(10,Math.log10((x.c||1)+1)*4)+(favs[x.id]?-40:0);
+    return [s,x]}).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
+  remember(r);if(r.length)cacheSet(k,r);return r;
+}
+async function showSimilar(){
+  const p=curPod,B=$('simBox');if(!B)return;
+  B.innerHTML='<h2>مثل هذا</h2>'+loading;B.scrollIntoView({behavior:'smooth',block:'start'});
+  let r=[];try{r=await similarPods(p)}catch(e){}
+  if(curPod!==p)return;
+  B.innerHTML='<h2>مثل هذا <span class="sub">'+r.length+'</span></h2>'+(r.length?`<div class="row">${r.map(card).join('')}</div>`:'<div class="empty" style="padding:14px">لم أجد بودكستات مشابهة، تحقق من الاتصال.</div>');
+  $('simBtn').hidden=true;
 }
 function dlBtn(e){
   const d=dls[e.id],p=dlProg[e.id];
@@ -2197,7 +2232,31 @@ function renderBg(){
   $('bgOpt').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{if(b.dataset.bg==='n'){bgNotify=!bgNotify;store.set('bgNotify',bgNotify)}else{bgAuto=!bgAuto;store.set('bgAuto',bgAuto)}syncBg();renderBg();if(!A)toast('يعمل داخل تطبيق أندرويد')});
 }
 function homeSearch(){const q=$('hq').value.trim();if(!q)return;$('hq').value='';$('hq').blur();go('search');$('q').value=q;doSearch()}
-Object.assign(window,{homeSearch,queueSheet,clipSheet,carMode,carNext,carRadio,nextTheme,liveSearch,toggleAuto,go,toggle,skip,openFull,closeFull,sheet,closeSheet,dlCur,doSearch,renderStations,askClear,openSupport});
+/* ================= النسخة الاحتياطية ================= */
+// كل ما يحفظه التطبيق (sada_...) ما عدا الذاكرة المؤقتة للشبكة وقائمة التنزيلات (الملفات نفسها لا تُنسخ)
+const BK_SKIP=k=>k.startsWith('sada_c_')||['sada_dls','sada_lastBackup','sada_stats_seeded'].includes(k);
+function bkInfo(){const t=store.get('lastBackup',0);if($('bkInfo'))$('bkInfo').textContent=t?'آخر نسخة: '+date(t)+' ('+ago(t)+')':'لم تحفظ أي نسخة بعد.'}
+function backupSave(){
+  if(!A||!A.backupSave){toast('ثبّت آخر نسخة APK لاستخدام النسخ الاحتياطي');return}
+  const data={};Object.keys(localStorage).filter(k=>k.startsWith('sada_')&&!BK_SKIP(k)).forEach(k=>data[k]=localStorage.getItem(k));
+  const d=new Date(),nm='sada-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  A.backupSave(JSON.stringify({app:'sada',v:1,at:Date.now(),data}),nm);
+}
+function backupOpen(){if(!A||!A.backupOpen){toast('ثبّت آخر نسخة APK لاستخدام النسخ الاحتياطي');return}A.backupOpen()}
+window.__bk=function(st,txt){
+  if(st==='saved'){store.set('lastBackup',Date.now());bkInfo();toast('حُفظت النسخة الاحتياطية ✓');return}
+  if(st==='error'){toast('تعذر حفظ أو قراءة الملف');return}
+  if(st!=='data')return;
+  let b;try{b=JSON.parse(txt)}catch(e){}
+  if(!b||b.app!=='sada'||!b.data||typeof b.data!=='object'){toast('هذا ليس ملف نسخة احتياطية من صدى');return}
+  const D=b.data,cnt=k=>{try{const v=JSON.parse(D['sada_'+k]||'null');return v?Object.keys(v).length:0}catch(e){return 0}};
+  confirmBox(`استعادة نسخة ${b.at?'من '+date(b.at):''}؟ فيها ${cnt('favs')} بودكست مفضل و${cnt('favEps')} حلقة مفضلة و${cnt('prog')} موضع توقف. ستحل محل بياناتك الحالية.`,'استعادة',()=>{
+    Object.keys(localStorage).filter(k=>k.startsWith('sada_')&&!BK_SKIP(k)).forEach(k=>localStorage.removeItem(k));
+    Object.keys(D).filter(k=>k.startsWith('sada_')&&!BK_SKIP(k)&&typeof D[k]==='string').forEach(k=>{try{localStorage.setItem(k,D[k])}catch(e){}});
+    toast('تمت الاستعادة، يُعاد تشغيل التطبيق...');setTimeout(()=>location.reload(),900);
+  });
+};
+Object.assign(window,{backupSave,backupOpen,homeSearch,queueSheet,clipSheet,carMode,carNext,carRadio,nextTheme,liveSearch,toggleAuto,go,toggle,skip,openFull,closeFull,sheet,closeSheet,dlCur,doSearch,renderStations,askClear,openSupport});
 /* ================= بدء ================= */
 $('spdBtn').textContent='⏩ '+speed+'x';syncAuto();
 applyTheme(theme);greet();probeAnchor();
