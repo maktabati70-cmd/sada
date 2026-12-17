@@ -470,7 +470,7 @@ img{transition:opacity .3s}
 
 <div id="full">
   <div class="ftop"><button class="back" onclick="closeFull()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> إخفاء</button>
-    <div class="facts"><button class="ib" id="fCar" onclick="carMode(true)" aria-label="وضع السيارة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-5.5A2 2 0 0 1 7.9 6h8.2a2 2 0 0 1 1.9 1.5L20 13v4H4z"/><circle cx="7.5" cy="14" r="1" fill="currentColor"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></button><button class="ib" id="fTheme" onclick="nextTheme()" aria-label="تبديل النمط"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></button><button class="ib" id="fFav" aria-label="المفضلة"></button><button class="ib epo" id="fAdd" aria-label="إضافة إلى قائمة"></button><button class="ib" id="fShare" aria-label="مشاركة"></button></div></div>
+    <div class="facts"><button class="ib" id="fCar" onclick="carMode(true)" aria-label="وضع السيارة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-5.5A2 2 0 0 1 7.9 6h8.2a2 2 0 0 1 1.9 1.5L20 13v4H4z"/><circle cx="7.5" cy="14" r="1" fill="currentColor"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></button><button class="ib" id="fTheme" onclick="nextTheme()" aria-label="تبديل النمط"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></button><button class="ib" id="fVx" aria-label="صوت أوضح" onclick="toggleVx()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></button><button class="ib" id="fFav" aria-label="المفضلة"></button><button class="ib epo" id="fAdd" aria-label="إضافة إلى قائمة"></button><button class="ib" id="fShare" aria-label="مشاركة"></button></div></div>
   <div class="fmain">
     <img class="art" id="fArt" alt="">
     <h3 id="fTitle"></h3>
@@ -1334,10 +1334,53 @@ function localPath(id){
   if(A){try{return A.cached(sid(id))||''}catch(e){}}
   return '';
 }
-let started=false,lastProg=0,fails=0;
+let started=false,lastProg=0,fails=0,srcOrig='';
+/* ================= نمط "صوت أوضح" =================
+   نمط واحد مجرّب لحوارات البودكست: يقطع الهمهمة والبيس الثقيل، يخفف "الطين" حول 300Hz،
+   يرفع وضوح الكلام (2.5-5kHz)، ويضغط الفروق بين الأصوات العالية والمنخفضة ثم يرفع المستوى.
+   الصوت يمر عبر وسيط محلي في التطبيق حتى لا تصبح أي حلقة صامتة بسبب قيود المصدر. */
+let vxOn=store.get('vx',false),vx=null,proxyB='';
+const canVx=()=>!!(A&&A.proxyBase);
+function vxBuild(){
+  if(vx||!canVx())return !!vx;
+  try{proxyB=A.proxyBase()}catch(e){}
+  if(!proxyB)return false;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext,ctx=new C();
+    au.crossOrigin='anonymous';
+    const f=(type,fr,g,q)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=fr;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;return n};
+    const hp=f('highpass',80,null,.7),ls=f('lowshelf',160,0),mud=f('peaking',320,0,1),pres=f('peaking',2800,0,.9),air=f('peaking',5500,0,1.1);
+    const cp=ctx.createDynamicsCompressor(),out=ctx.createGain();
+    const src=ctx.createMediaElementSource(au);
+    src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);out.connect(ctx.destination);
+    vx={ctx,hp,ls,mud,pres,air,cp,out};
+    au.addEventListener('play',()=>{if(vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{})});
+    return true;
+  }catch(e){return false}
+}
+function vxApply(){
+  if(!vx)return;const on=vxOn,t=vx.ctx.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.05);
+  s(vx.hp.frequency,on?80:10);s(vx.ls.gain,on?-5:0);s(vx.mud.gain,on?-2.5:0);s(vx.pres.gain,on?4:0);s(vx.air.gain,on?2:0);
+  s(vx.cp.threshold,on?-26:0);s(vx.cp.ratio,on?3:1);s(vx.cp.knee,on?12:0);vx.cp.attack.value=.005;vx.cp.release.value=.25;
+  s(vx.out.gain,on?1.5:1);
+}
+const vxSrc=u=>{if(!vx||!proxyB||!u)return u;if(u.startsWith(proxyB))return u;if(u.startsWith('file://'))return proxyB+'f?x='+encodeURIComponent(u);if(/^https?:/.test(u))return proxyB+'u?x='+encodeURIComponent(u);return u};
+function syncVx(){const b=$('fVx');if(b){b.classList.toggle('on',vxOn);b.title=vxOn?'صوت أوضح: مفعّل':'صوت أوضح'}}
+function toggleVx(){
+  if(!canVx()){toast('ثبّت آخر نسخة APK لاستخدام نمط صوت أوضح');return}
+  vxOn=!vxOn;store.set('vx',vxOn);
+  if(vxOn&&!vx){
+    if(!vxBuild()){vxOn=false;store.set('vx',false);toast('تعذر تشغيل النمط على هذا الجهاز');syncVx();return}
+    // إعادة تحميل ما يعمل الآن عبر الوسيط من نفس الموضع
+    if(now&&srcOrig){const t=au.currentTime,w=!au.paused;setSrc(srcOrig,now.live?0:t);if(!w)au.pause()}
+  }
+  if(vx&&vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{});
+  vxApply();syncVx();toast(vxOn?'🎙 صوت أوضح: مفعّل':'صوت أوضح: متوقف');
+}
 function setSrc(u,t){
-  started=false;lastProg=Date.now();
-  internal=true;internalUntil=Date.now()+2500;au.src=u;
+  started=false;lastProg=Date.now();srcOrig=u;
+  if(vxOn&&!vx&&vxBuild())vxApply();
+  internal=true;internalUntil=Date.now()+2500;au.src=vxSrc(u);
   if(t>3)au.addEventListener('loadedmetadata',()=>{try{au.currentTime=t}catch(e){}},{once:true});
   au.playbackRate=now&&now.live?1:speed;
   return au.play().catch(()=>{}).finally(()=>{internal=false});
@@ -2256,7 +2299,7 @@ window.__bk=function(st,txt){
     toast('تمت الاستعادة، يُعاد تشغيل التطبيق...');setTimeout(()=>location.reload(),900);
   });
 };
-Object.assign(window,{backupSave,backupOpen,homeSearch,queueSheet,clipSheet,carMode,carNext,carRadio,nextTheme,liveSearch,toggleAuto,go,toggle,skip,openFull,closeFull,sheet,closeSheet,dlCur,doSearch,renderStations,askClear,openSupport});
+Object.assign(window,{toggleVx,backupSave,backupOpen,homeSearch,queueSheet,clipSheet,carMode,carNext,carRadio,nextTheme,liveSearch,toggleAuto,go,toggle,skip,openFull,closeFull,sheet,closeSheet,dlCur,doSearch,renderStations,askClear,openSupport});
 /* ================= بدء ================= */
 $('spdBtn').textContent='⏩ '+speed+'x';syncAuto();
 applyTheme(theme);greet();probeAnchor();
@@ -2267,7 +2310,7 @@ if(saver){
   renderFeatured().then(()=>btn('latest',renderLatest,'⬇ تحميل أحدث الحلقات (وضع التوفير)'));
   btn('fresh',renderFresh,'⬇ تحميل بودكستات جديدة');btn('ytHome',()=>loadYT().then(renderYTHome),'⬇ تحميل يوتيوب');
 }else{renderFeatured().then(renderLatest);renderFresh();loadYT().then(renderYTHome)}
-syncQ();syncBg();
+syncQ();syncBg();syncVx();
 au.addEventListener('timeupdate',statTick);
 au.addEventListener('pause',()=>{statTick();store.set('stats',stats)});
 window.__st=()=>({q:queue.length,now:now&&now.ep.t,live:!!(now&&now.live)});

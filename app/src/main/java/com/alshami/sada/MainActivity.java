@@ -487,6 +487,10 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** عنوان وسيط الصوت المحلي (لنمط "صوت أوضح") */
+        @JavascriptInterface
+        public String proxyBase() { return trusted() ? LocalProxy.base(MainActivity.this) : ""; }
+
         /** حفظ نسخة احتياطية: يفتح منتقي الملفات ليختار المستخدم المكان (التنزيلات، Drive...) */
         @JavascriptInterface
         public void backupSave(String json, String name) {
