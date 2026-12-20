@@ -93,6 +93,7 @@ public class MainActivity extends Activity {
 
     /* ===== النسخة الاحتياطية: حفظ/فتح ملف عبر منتقي ملفات النظام (لا يحتاج صلاحيات) ===== */
     static android.media.audiofx.LoudnessEnhancer loud;
+    static int volBefore = -1;
     static final int REQ_SAVE = 41, REQ_OPEN = 42;
     String backupJson;
 
@@ -505,6 +506,22 @@ public class MainActivity extends Activity {
                     loud = null; return false;
                 }
             }
+        }
+
+        /** رفع صوت الوسائط في الهاتف للأقصى (true) أو إرجاعه لما كان عليه (false) */
+        @JavascriptInterface
+        public void volMax(boolean on) {
+            if (!trusted()) return;
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (on) {
+                    if (volBefore < 0) volBefore = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+                    am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), android.media.AudioManager.FLAG_SHOW_UI);
+                } else if (volBefore >= 0) {
+                    am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volBefore, android.media.AudioManager.FLAG_SHOW_UI);
+                    volBefore = -1;
+                }
+            } catch (Throwable ignored) {}
         }
 
         /** عنوان وسيط الصوت المحلي (لنمط "صوت أوضح") */

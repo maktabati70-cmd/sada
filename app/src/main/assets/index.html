@@ -1353,22 +1353,26 @@ function vxBuild(){
     const f=(type,fr,g,q)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=fr;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;return n};
     const hp=f('highpass',80,null,.7),ls=f('lowshelf',160,0),mud=f('peaking',320,0,1),pres=f('peaking',2800,0,.9),air=f('peaking',5500,0,1.1);
     const cp=ctx.createDynamicsCompressor(),out=ctx.createGain(),lim=ctx.createDynamicsCompressor();
-    lim.threshold.value=-2.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
+    lim.threshold.value=-1.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
     const src=ctx.createMediaElementSource(au);
-    src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);out.connect(lim);lim.connect(ctx.destination);const an=ctx.createAnalyser();an.fftSize=1024;lim.connect(an);
-    vx={ctx,hp,ls,mud,pres,air,cp,out,an};
+    src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);const sc=ctx.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;cv[i]=Math.tanh(1.5*x)/Math.tanh(1.5)}sc.curve=null;sc.oversample='2x';
+    out.connect(lim);lim.connect(sc);sc.connect(ctx.destination);const an=ctx.createAnalyser();an.fftSize=1024;sc.connect(an);
+    vx={ctx,hp,ls,mud,pres,air,cp,out,an,sc,cv};
     au.addEventListener('play',()=>{if(vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{})});
     return true;
   }catch(e){return false}
 }
 function vxApply(){
   if(!vx)return;const on=vxOn,t=vx.ctx.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.05);
-  s(vx.hp.frequency,on?80:10);s(vx.ls.gain,on?-5:0);s(vx.mud.gain,on?-2.5:0);s(vx.pres.gain,on?4:0);s(vx.air.gain,on?2:0);
+  const B0=carBoost;
+  s(vx.hp.frequency,on||B0?90:10);s(vx.ls.gain,on?-5:B0?-3:0);s(vx.mud.gain,on?-2.5:B0?-2:0);s(vx.pres.gain,on?4:B0?3:0);s(vx.air.gain,on?2:B0?1.5:0);
   // التضخيم: ضغط قوي يرفع الأجزاء الهادئة ثم كسب كبير، والمحدد في النهاية يمنع التشويش
   const B=carBoost;
   // الأجزاء العالية ترتفع قليلاً والهادئة كثيراً (حتى +12dB)
-  s(vx.cp.threshold,B?-24:on?-26:0);s(vx.cp.ratio,B?3:on?3:1);s(vx.cp.knee,B?6:on?12:0);vx.cp.attack.value=.003;vx.cp.release.value=.25;
-  s(vx.out.gain,B?3.5:on?1.5:1);
+  // للمحتوى المسجل أصلاً بأعلى مستوى: ضغط كثيف يرفع متوسط الصوت (ما تسمعه الأذن) لا القمم فقط
+  s(vx.cp.threshold,B?-38:on?-26:0);s(vx.cp.ratio,B?8:on?3:1);s(vx.cp.knee,B?3:on?12:0);vx.cp.attack.value=B?.001:.003;vx.cp.release.value=B?.12:.25;
+  s(vx.out.gain,B?5:on?1.5:1);
+  vx.sc.curve=B?vx.cv:null;// تنعيم القمم أثناء التضخيم فقط
 }
 const vxSrc=u=>{if(!vx||!proxyB||!u)return u;if(u.startsWith(proxyB))return u;if(u.startsWith('file://'))return proxyB+'f?x='+encodeURIComponent(u);if(/^https?:/.test(u))return proxyB+'u?x='+encodeURIComponent(u);return u};
 function syncVx(){const b=$('fVx');if(b){b.classList.toggle('on',vxOn);b.title=vxOn?'صوت أوضح: مفعّل':'صوت أوضح'}}
@@ -2236,7 +2240,7 @@ let carOn=false,clockT=null;
 let carFromFull=false;
 function carMode(on){
   if(on)carFromFull=$('full').classList.contains('on');
-  carOn=on;$('car').hidden=!on;document.body.classList.toggle('carOn',on);if(on)closeFull();else{au.muted=false;if(carBoost){carBoost=false;try{A&&A.boost&&A.boost(0)}catch(e){}vxApply()}carBtns();if(carFromFull&&now)openFull()}
+  carOn=on;$('car').hidden=!on;document.body.classList.toggle('carOn',on);if(on)closeFull();else{au.muted=false;if(carBoost){carBoost=false;try{A&&A.boost&&A.boost(0)}catch(e){}try{A&&A.volMax&&A.volMax(false)}catch(e){}vxApply()}carBtns();if(carFromFull&&now)openFull()}
   try{A&&A.keepScreen&&A.keepScreen(on)}catch(e){}
   clearInterval(clockT);if(on){const c=()=>{const d=new Date();$('cClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};c();clockT=setInterval(c,15000)}
   carSync();carBtns();
@@ -2248,6 +2252,7 @@ function carLoud(){
   // طريقتان معاً: تضخيم مخرج الهاتف من أندرويد، ومعالج الصوت داخل التطبيق. أيهما يعمل على الجهاز يرفع الصوت، والمحدد يمنع التشويش
   let nat='—';
   if(A&&A.boost){let ok=false;try{ok=A.boost(carBoost?0:1200)}catch(e){}nat=ok?'✓':'✗'}
+  try{A&&A.volMax&&A.volMax(!carBoost)}catch(e){}
   window.__natB=nat;
   if(!canVx()){
     $('sheet').innerHTML='<h4>التضخيم يحتاج تحديث التطبيق</h4><p style="color:var(--tx2);line-height:1.8">التضخيم يعمل من داخل كود الأندرويد، فلا يصل بالتحديث الصامت. نزّل آخر نسخة APK من صفحة Actions في مستودع صدى على GitHub (أعلى عملية، قسم Artifacts، ملف Sada-APK) وثبّتها فوق التطبيق، وتبقى بياناتك.</p><button class="btn pri" id="apkGo" style="width:100%">افتح صفحة التحميل</button>';
