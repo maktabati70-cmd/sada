@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
     final java.util.List<String> pendingJs = new java.util.ArrayList<>();
 
     /* ===== النسخة الاحتياطية: حفظ/فتح ملف عبر منتقي ملفات النظام (لا يحتاج صلاحيات) ===== */
+    static android.media.audiofx.LoudnessEnhancer loud;
     static final int REQ_SAVE = 41, REQ_OPEN = 42;
     String backupJson;
 
@@ -254,6 +255,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         abandonFocus();
+        try { if (loud != null) { loud.release(); loud = null; } } catch (Throwable ignored) {}
         if (PlayService.inst != null) PlayService.inst.stopAll();
         Downloader.cancelAll();
         pool.shutdownNow();
@@ -485,6 +487,24 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
                 try { startActivity(Intent.createChooser(i, "مشاركة")); } catch (Exception ignored) {}
             });
+        }
+
+        /** تضخيم الصوت على مستوى مخرج الهاتف (يشمل صوت الواجهة) بالـ millibel، و0 لإيقافه. يعيد false إن رفضه الجهاز */
+        @JavascriptInterface
+        public boolean boost(int mB) {
+            if (!trusted()) return false;
+            synchronized (MainActivity.class) {
+                try {
+                    if (mB <= 0) { if (loud != null) { loud.setEnabled(false); loud.release(); loud = null; } return true; }
+                    if (loud == null) loud = new android.media.audiofx.LoudnessEnhancer(0);
+                    loud.setTargetGain(Math.min(mB, 1500));
+                    loud.setEnabled(true);
+                    return loud.getEnabled();
+                } catch (Throwable t) {
+                    try { if (loud != null) loud.release(); } catch (Throwable ignored) {}
+                    loud = null; return false;
+                }
+            }
         }
 
         /** عنوان وسيط الصوت المحلي (لنمط "صوت أوضح") */
