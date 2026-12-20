@@ -505,7 +505,7 @@ img{transition:opacity .3s}
 <div id="car" hidden>
   <div class="ctop"><button class="cbtn sm" onclick="carMode(false)">✕ خروج</button><span id="cClock"></span></div>
   <div class="cinfo"><b id="cTitle">لا يوجد تشغيل</b><span id="cPod"></span><div class="cbar"><i id="cProg"></i></div>
-    <div class="cvol"><button class="cbtn" id="cMute" onclick="carMute()">🔇 كتم</button><button class="cbtn" id="cLoud" onclick="carLoud()">🔊 تضخيم</button></div></div>
+    <div class="cvol"><button class="cbtn" id="cMute" onclick="carMute()">🔇 كتم</button><button class="cbtn" id="cLoud" onclick="carLoud()">🔊 تضخيم</button></div><small id="cDiag" style="color:#777;font-size:12px;direction:rtl"></small></div>
   <div class="cmain">
     <button class="cbtn" onclick="skip(-15)">⟲ 15</button>
     <button class="cbtn big" id="cPlay" onclick="toggle()"></button>
@@ -2245,11 +2245,10 @@ function carBtns(){if(!$('cMute'))return;$('cLoud').innerHTML=canVx()?'🔊 تض
 function carMute(){au.muted=!au.muted;carBtns()}
 // رفع الصوت 30% فوق أقصى صوت للهاتف: عبر معالج الصوت (نفس وسيط نمط صوت أوضح) مع حماية من التشويش
 function carLoud(){
-  // الطريقة الأولى: تضخيم مخرج الهاتف نفسه من أندرويد (أقوى وأضمن، +12dB)
-  if(A&&A.boost){
-    let ok=false;try{ok=A.boost(carBoost?0:1200)}catch(e){}
-    if(ok){carBoost=!carBoost;carBtns();toast(carBoost?'🔊 التضخيم مفعّل':'الصوت عادي');return}
-  }
+  // طريقتان معاً: تضخيم مخرج الهاتف من أندرويد، ومعالج الصوت داخل التطبيق. أيهما يعمل على الجهاز يرفع الصوت، والمحدد يمنع التشويش
+  let nat='—';
+  if(A&&A.boost){let ok=false;try{ok=A.boost(carBoost?0:1200)}catch(e){}nat=ok?'✓':'✗'}
+  window.__natB=nat;
   if(!canVx()){
     $('sheet').innerHTML='<h4>التضخيم يحتاج تحديث التطبيق</h4><p style="color:var(--tx2);line-height:1.8">التضخيم يعمل من داخل كود الأندرويد، فلا يصل بالتحديث الصامت. نزّل آخر نسخة APK من صفحة Actions في مستودع صدى على GitHub (أعلى عملية، قسم Artifacts، ملف Sada-APK) وثبّتها فوق التطبيق، وتبقى بياناتك.</p><button class="btn pri" id="apkGo" style="width:100%">افتح صفحة التحميل</button>';
     $('modal').classList.add('on');$('apkGo').onclick=()=>{closeSheet();try{A.open('https://github.com/maktabati70-cmd/sada/actions')}catch(e){}};return}
@@ -2266,10 +2265,12 @@ function carLoud(){
     if(au.paused)return;
     if(!String(au.currentSrc).startsWith(proxyB)){const t=au.currentTime;setSrc(srcOrig,now&&now.live?0:t);return}
     const d=new Float32Array(vx.an.fftSize);vx.an.getFloatTimeDomainData(d);
-    if(Math.max(...d.map(Math.abs))<1e-4)toast('التضخيم: لا يصل صوت عبر المعالج ('+vx.ctx.state+'/'+au.readyState+')');
+    const lv=Math.max(...d.map(Math.abs));
+    carDiag('أندرويد '+window.__natB+' · معالج '+vx.ctx.state+' · وسيط '+(String(au.currentSrc).startsWith(proxyB)?'✓':'✗')+' · مستوى '+lv.toFixed(2));
   },2500);
   toast(carBoost?'🔊 التضخيم مفعّل':'الصوت عادي');
 }
+function carDiag(t){if($('cDiag'))$('cDiag').textContent=t}
 function carSync(){
   if(!carOn)return;
   $('cTitle').textContent=now?now.ep.t:'لا يوجد تشغيل';$('cPod').textContent=now?now.pod.n:'';
