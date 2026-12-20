@@ -505,7 +505,7 @@ img{transition:opacity .3s}
 <div id="car" hidden>
   <div class="ctop"><button class="cbtn sm" onclick="carMode(false)">✕ خروج</button><span id="cClock"></span></div>
   <div class="cinfo"><b id="cTitle">لا يوجد تشغيل</b><span id="cPod"></span><div class="cbar"><i id="cProg"></i></div>
-    <div class="cvol"><button class="cbtn" id="cMute" onclick="carMute()">🔇 كتم</button><button class="cbtn" id="cLoud" onclick="carLoud()">🔊 رفع 30%</button></div></div>
+    <div class="cvol"><button class="cbtn" id="cMute" onclick="carMute()">🔇 كتم</button><button class="cbtn" id="cLoud" onclick="carLoud()">🔊 تضخيم</button></div></div>
   <div class="cmain">
     <button class="cbtn" onclick="skip(-15)">⟲ 15</button>
     <button class="cbtn big" id="cPlay" onclick="toggle()"></button>
@@ -1353,7 +1353,7 @@ function vxBuild(){
     const f=(type,fr,g,q)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=fr;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;return n};
     const hp=f('highpass',80,null,.7),ls=f('lowshelf',160,0),mud=f('peaking',320,0,1),pres=f('peaking',2800,0,.9),air=f('peaking',5500,0,1.1);
     const cp=ctx.createDynamicsCompressor(),out=ctx.createGain(),lim=ctx.createDynamicsCompressor();
-    lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
+    lim.threshold.value=-2.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
     const src=ctx.createMediaElementSource(au);
     src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);out.connect(lim);lim.connect(ctx.destination);
     vx={ctx,hp,ls,mud,pres,air,cp,out};
@@ -1364,8 +1364,11 @@ function vxBuild(){
 function vxApply(){
   if(!vx)return;const on=vxOn,t=vx.ctx.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.05);
   s(vx.hp.frequency,on?80:10);s(vx.ls.gain,on?-5:0);s(vx.mud.gain,on?-2.5:0);s(vx.pres.gain,on?4:0);s(vx.air.gain,on?2:0);
-  s(vx.cp.threshold,on?-26:0);s(vx.cp.ratio,on?3:1);s(vx.cp.knee,on?12:0);vx.cp.attack.value=.005;vx.cp.release.value=.25;
-  s(vx.out.gain,(on?1.5:1)*(carBoost?1.3:1));
+  // التضخيم: ضغط قوي يرفع الأجزاء الهادئة ثم كسب كبير، والمحدد في النهاية يمنع التشويش
+  const B=carBoost;
+  // الأجزاء العالية ترتفع قليلاً والهادئة كثيراً (حتى +12dB)
+  s(vx.cp.threshold,B?-24:on?-26:0);s(vx.cp.ratio,B?3:on?3:1);s(vx.cp.knee,B?6:on?12:0);vx.cp.attack.value=.003;vx.cp.release.value=.25;
+  s(vx.out.gain,B?3.5:on?1.5:1);
 }
 const vxSrc=u=>{if(!vx||!proxyB||!u)return u;if(u.startsWith(proxyB))return u;if(u.startsWith('file://'))return proxyB+'f?x='+encodeURIComponent(u);if(/^https?:/.test(u))return proxyB+'u?x='+encodeURIComponent(u);return u};
 function syncVx(){const b=$('fVx');if(b){b.classList.toggle('on',vxOn);b.title=vxOn?'صوت أوضح: مفعّل':'صوت أوضح'}}
@@ -2248,7 +2251,9 @@ function carLoud(){
     if(now&&srcOrig){const t=au.currentTime,w=!au.paused;setSrc(srcOrig,now.live?0:t);if(!w)au.pause()}
   }
   carBoost=!carBoost;if(vx&&vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{});
-  vxApply();carBtns();toast(carBoost?'🔊 الصوت مرفوع 30%':'الصوت عادي');
+  vxApply();carBtns();
+  setTimeout(()=>{if(carBoost&&vx&&vx.ctx.state!=='running'){vx.ctx.resume().catch(()=>{});toast('اضغط تشغيل مرة واحدة لتفعيل التضخيم')}},700);
+  toast(carBoost?'🔊 التضخيم مفعّل':'الصوت عادي');
 }
 function carSync(){
   if(!carOn)return;
