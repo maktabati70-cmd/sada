@@ -244,7 +244,7 @@ nav button.on{color:var(--acc)}
 #car{position:fixed;inset:0;z-index:55;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));gap:16px}
 #car .ctop{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}
 .cinfo{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:0}
-.cinfo b{font-size:clamp(22px,6vw,34px);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cinfo b{font-size:clamp(22px,6vw,34px);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;background:var(--acc);color:var(--on,#000);border-radius:18px;padding:14px 16px;width:100%;box-sizing:border-box}
 .cinfo span{font-size:clamp(24px,7vw,32px);font-weight:800;color:var(--acc);line-height:1.3}
 .carOn .toast{top:calc(80px + env(safe-area-inset-top));bottom:auto}
 .cvol{display:flex;gap:12px;margin-top:14px}.cvol .cbtn{min-height:72px;font-size:24px}.cvol .cbtn.on{background:var(--acc);color:#000}
@@ -1355,8 +1355,8 @@ function vxBuild(){
     const cp=ctx.createDynamicsCompressor(),out=ctx.createGain(),lim=ctx.createDynamicsCompressor();
     lim.threshold.value=-2.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
     const src=ctx.createMediaElementSource(au);
-    src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);out.connect(lim);lim.connect(ctx.destination);
-    vx={ctx,hp,ls,mud,pres,air,cp,out};
+    src.connect(hp);hp.connect(ls);ls.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cp);cp.connect(out);out.connect(lim);lim.connect(ctx.destination);const an=ctx.createAnalyser();an.fftSize=1024;lim.connect(an);
+    vx={ctx,hp,ls,mud,pres,air,cp,out,an};
     au.addEventListener('play',()=>{if(vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{})});
     return true;
   }catch(e){return false}
@@ -2239,20 +2239,30 @@ function carMode(on){
   carOn=on;$('car').hidden=!on;document.body.classList.toggle('carOn',on);if(on)closeFull();else{au.muted=false;if(carBoost){carBoost=false;vxApply()}carBtns();if(carFromFull&&now)openFull()}
   try{A&&A.keepScreen&&A.keepScreen(on)}catch(e){}
   clearInterval(clockT);if(on){const c=()=>{const d=new Date();$('cClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};c();clockT=setInterval(c,15000)}
-  carSync();
+  carSync();carBtns();
 }
-function carBtns(){if(!$('cMute'))return;$('cMute').classList.toggle('on',au.muted);$('cMute').textContent=au.muted?'🔈 إلغاء الكتم':'🔇 كتم';$('cLoud').classList.toggle('on',carBoost)}
+function carBtns(){if(!$('cMute'))return;$('cLoud').innerHTML=canVx()?'🔊 تضخيم':'🔊 تضخيم<small style="display:block;font-size:14px;font-weight:600;margin-top:2px">يحتاج تحديث APK</small>';$('cLoud').style.opacity=canVx()?1:.55;$('cMute').classList.toggle('on',au.muted);$('cMute').textContent=au.muted?'🔈 إلغاء الكتم':'🔇 كتم';$('cLoud').classList.toggle('on',carBoost)}
 function carMute(){au.muted=!au.muted;carBtns()}
 // رفع الصوت 30% فوق أقصى صوت للهاتف: عبر معالج الصوت (نفس وسيط نمط صوت أوضح) مع حماية من التشويش
 function carLoud(){
-  if(!canVx()){toast('ثبّت آخر نسخة APK لرفع الصوت');return}
+  if(!canVx()){
+    $('sheet').innerHTML='<h4>التضخيم يحتاج تحديث التطبيق</h4><p style="color:var(--tx2);line-height:1.8">التضخيم يعمل من داخل كود الأندرويد، فلا يصل بالتحديث الصامت. نزّل آخر نسخة APK من صفحة Actions في مستودع صدى على GitHub (أعلى عملية، قسم Artifacts، ملف Sada-APK) وثبّتها فوق التطبيق، وتبقى بياناتك.</p><button class="btn pri" id="apkGo" style="width:100%">افتح صفحة التحميل</button>';
+    $('modal').classList.add('on');$('apkGo').onclick=()=>{closeSheet();try{A.open('https://github.com/maktabati70-cmd/sada/actions')}catch(e){}};return}
   if(!carBoost&&!vx){
     if(!vxBuild()){toast('تعذر رفع الصوت على هذا الجهاز');return}
     if(now&&srcOrig){const t=au.currentTime,w=!au.paused;setSrc(srcOrig,now.live?0:t);if(!w)au.pause()}
   }
   carBoost=!carBoost;if(vx&&vx.ctx.state!=='running')vx.ctx.resume().catch(()=>{});
   vxApply();carBtns();
-  setTimeout(()=>{if(carBoost&&vx&&vx.ctx.state!=='running'){vx.ctx.resume().catch(()=>{});toast('اضغط تشغيل مرة واحدة لتفعيل التضخيم')}},700);
+  // فحص فعلي بعد لحظات: هل يمر الصوت عبر المعالج؟
+  if(carBoost)setTimeout(()=>{
+    if(!carBoost||!vx)return;
+    if(vx.ctx.state!=='running'){vx.ctx.resume().catch(()=>{});toast('اضغط إيقاف ثم تشغيل مرة لتفعيل التضخيم');return}
+    if(au.paused)return;
+    if(!String(au.currentSrc).startsWith(proxyB)){const t=au.currentTime;setSrc(srcOrig,now&&now.live?0:t);return}
+    const d=new Float32Array(vx.an.fftSize);vx.an.getFloatTimeDomainData(d);
+    if(Math.max(...d.map(Math.abs))<1e-4)toast('التضخيم: لا يصل صوت عبر المعالج ('+vx.ctx.state+'/'+au.readyState+')');
+  },2500);
   toast(carBoost?'🔊 التضخيم مفعّل':'الصوت عادي');
 }
 function carSync(){
